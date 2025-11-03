@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>Asp.Versioning.WebApi</id>
+    <version>7.1.0</version>
+    <authors>.NET Foundation and Contributors</authors>
+    <requireLicenseAcceptance>true</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <icon>icon.png</icon>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/dotnet/aspnet-api-versioning/wiki</projectUrl>
+    <description>A service API versioning library for Microsoft ASP.NET Web API.</description>
+    <releaseNotes>https://github.com/dotnet/aspnet-api-versioning/releases/tag/v7.1.0</releaseNotes>
+    <copyright>© .NET Foundation. All rights reserved.</copyright>
+    <tags>Asp AspNet WebAPI Versioning</tags>
+    <repository type="git" url="https://github.com/dotnet/aspnet-api-versioning" commit="f680ece1fa1e8b293c785a3e4e94ed8053242823" />
+    <dependencies>
+      <group targetFramework=".NETFramework4.5">
+        <dependency id="Asp.Versioning.Abstractions" version="7.0.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNet.WebApi.Core" version="[5.2.7, 6.0.0)" exclude="Build,Analyzers" />
+      </group>
+      <group targetFramework=".NETFramework4.7.2">
+        <dependency id="Asp.Versioning.Abstractions" version="7.0.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNet.WebApi.Core" version="[5.2.7, 6.0.0)" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

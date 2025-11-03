@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>Autofac.WebApi2</id>
+    <version>6.1.1</version>
+    <authors>Autofac Contributors</authors>
+    <owners>Autofac Contributors</owners>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <projectUrl>https://autofac.org/</projectUrl>
+    <description>Autofac integration for ASP.NET WebAPI.</description>
+    <releaseNotes>Release notes are at https://github.com/autofac/Autofac.WebApi/releases</releaseNotes>
+    <copyright>Copyright © 2014 Autofac Contributors</copyright>
+    <tags>autofac di ioc dependencyinjection</tags>
+    <repository type="git" url="https://github.com/autofac/Autofac.WebApi" commit="48b5e161eab7093b8cf55ead98cde1c13ec536b1" />
+    <dependencies>
+      <group targetFramework=".NETFramework4.7.2">
+        <dependency id="Autofac" version="6.4.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.AspNet.WebApi.Core" version="[5.2.0, 6.0.0)" exclude="Build,Analyzers" />
+        <dependency id="Newtonsoft.Json" version="13.0.1" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+    <icon>icon.png</icon>
+    <readme>README.md</readme>
+  </metadata>
+</package>

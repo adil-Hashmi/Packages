@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>ChartX.Licensing</id>
+    <version>1.0.3</version>
+    <title>ChartX.Licensing</title>
+    <authors>Greenlight Ventures</authors>
+    <description>License verification library</description>
+    <copyright>Copyright © 2023 Greenlight Ventures</copyright>
+    <dependencies>
+      <group targetFramework=".NETFramework4.8">
+        <dependency id="ChartX.Crypto" version="2.0.2" />
+        <dependency id="EntityFramework" version="6.4.4" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

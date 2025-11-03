@@ -1,0 +1,2416 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Asp.Versioning.WebApi</name>
+    </assembly>
+    <members>
+        <member name="T:Asp.Versioning.ApiVersioningOptions">
+            <content>
+            Provides additional implementation specific to ASP.NET Web API.
+            </content>
+            <summary>
+            Represents the possible options for API versioning.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersioningOptions.Conventions">
+            <summary>
+            Gets or sets the builder used to define API version conventions.
+            </summary>
+            <value>An <see cref="T:Asp.Versioning.Conventions.IApiVersionConventionBuilder">API version convention builder</see>.</value>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersioningOptions.RouteConstraintName">
+            <summary>
+            Gets or sets the name associated with the API version route constraint.
+            </summary>
+            <value>The name associated with the <see cref="T:Asp.Versioning.Routing.ApiVersionRouteConstraint">API version route constraint.</see>
+            The default value is "apiVersion".</value>
+            <remarks>The route constraint name is only applicable when versioning using the URL segment method. Changing
+            this property is only necessary if you prefer an alternate name in for the constraint in your route templates;
+            for example, "api-version" or simply "version".</remarks>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersioningOptions.ReportApiVersions">
+            <summary>
+            Gets or sets a value indicating whether requests report the API version compatibility
+            information in responses.
+            </summary>
+            <value>True if the responses contain API version compatibility information; otherwise,
+            false. The default value is <c>false</c>.</value>
+            <remarks>
+            When this property is set to <c>true</c>, the HTTP headers "api-supported-versions" and
+            "api-deprecated-versions" will be added to all valid service routes. This information is useful
+            for advertising which versions are supported and scheduled for deprecation to clients. This
+            information is also useful when supporting the OPTIONS method.
+            </remarks>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersioningOptions.AssumeDefaultVersionWhenUnspecified">
+            <summary>
+            Gets or sets a value indicating whether a default version is assumed when a client does
+            does not provide an API version.
+            </summary>
+            <value>True if the a default API version should be assumed when a client does not
+            provide an API version; otherwise, false. The default value is <c>false</c>.</value>
+            <remarks>When a default API version is assumed, the version used is based up the
+            result of the <see cref="M:Asp.Versioning.IApiVersionSelector.SelectVersion(System.Net.Http.HttpRequestMessage,Asp.Versioning.ApiVersionModel)"/> method.</remarks>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersioningOptions.DefaultApiVersion">
+            <summary>
+            Gets or sets the default API version applied to services that do not have explicit versions.
+            </summary>
+            <value>The default <see cref="T:Asp.Versioning.ApiVersion">API version</see>. The default value is <see cref="P:Asp.Versioning.ApiVersion.Default"/>.</value>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersioningOptions.ApiVersionReader">
+            <summary>
+            Gets or sets the API version reader.
+            </summary>
+            <value>An <see cref="T:Asp.Versioning.IApiVersionReader">API version reader</see> object. The default value
+            is an instance of the <see cref="T:Asp.Versioning.QueryStringApiVersionReader"/>.</value>
+            <remarks>The <see cref="T:Asp.Versioning.IApiVersionReader">API version reader</see> is used to read the
+            API version specified by a client. The default value is the
+            <see cref="T:Asp.Versioning.QueryStringApiVersionReader"/>, which only reads the API version from
+            the "api-version" query string parameter. Replace the default value with an alternate
+            implementation, such as the <see cref="T:Asp.Versioning.HeaderApiVersionReader"/>, which
+            can read the API version from additional information like HTTP headers.</remarks>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersioningOptions.ApiVersionSelector">
+            <summary>
+            Gets or sets the API version selector.
+            </summary>
+            <value>An <see cref="T:Asp.Versioning.IApiVersionSelector">API version selector</see> object.
+            The default value is an instance of the <see cref="T:Asp.Versioning.DefaultApiVersionSelector"/>.</value>
+            <remarks>The <see cref="T:Asp.Versioning.IApiVersionSelector">API version selector</see> is used to select
+            an appropriate API version when a client does not specify a version. The default value is the
+            <see cref="T:Asp.Versioning.DefaultApiVersionSelector"/>, which always selects the <see cref="P:Asp.Versioning.ApiVersioningOptions.DefaultApiVersion"/>.</remarks>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersioningOptions.Policies">
+            <summary>
+            Gets or sets the builder used for API versioning policies.
+            </summary>
+            <value>The <see cref="T:Asp.Versioning.IApiVersioningPolicyBuilder">API versioning policy builder</see>.</value>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersioningOptions.UnsupportedApiVersionStatusCode">
+            <summary>
+            Gets or sets the HTTP status code used for unsupported versions of an API.
+            </summary>
+            <value>The HTTP status code. The default value is 400 (Bad Request).</value>
+            <remarks>
+            <para>While any HTTP status code can be provided, the following are the most sensible:</para>
+            <list type="table">
+                <listheader>
+                    <term>Status</term>
+                    <description>Description</description>
+                </listheader>
+                <item>
+                    <term>400 (Bad Request)</term>
+                    <description>The API doesn't support this version</description>
+                </item>
+                <item>
+                    <term>404 (Not Found)</term>
+                    <description>The API doesn't exist</description>
+                </item>
+                <item>
+                    <term>501 (Not Implemented)</term>
+                    <description>The API isn't implemented</description>
+                </item>
+            </list>
+            </remarks>
+        </member>
+        <member name="T:Asp.Versioning.ApiVersionRequestProperties">
+            <summary>
+            Represents current API versioning request properties.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.ApiVersionRequestProperties.#ctor(System.Net.Http.HttpRequestMessage)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.ApiVersionRequestProperties"/> class.
+            </summary>
+            <param name="request">The current <see cref="T:System.Net.Http.HttpRequestMessage">HTTP request</see>.</param>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersionRequestProperties.RouteParameter">
+            <summary>
+            Gets or sets the name of the route parameter containing the API Version value.
+            </summary>
+            <value>The name of the API version route parameter or <c>null</c>.</value>
+            <remarks>This property will be <c>null</c> unless versioning by URL segment and the incoming request
+            matches the <see cref="T:Asp.Versioning.Routing.ApiVersionRouteConstraint">API version route constraint</see>.</remarks>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersionRequestProperties.RawRequestedApiVersions">
+            <summary>
+            Gets or sets the raw, unparsed API versions for the current request.
+            </summary>
+            <value>The unparsed API version values for the current request.</value>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersionRequestProperties.RawRequestedApiVersion">
+            <summary>
+            Gets or sets the raw, unparsed API version for the current request.
+            </summary>
+            <value>The unparsed API version value for the current request.</value>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersionRequestProperties.RequestedApiVersion">
+            <summary>
+            Gets or sets the API version for the current request.
+            </summary>
+            <value>The current <see cref="P:Asp.Versioning.ApiVersionRequestProperties.RequestedApiVersion">API version</see> for the current request.</value>
+            <remarks>If an API version was not provided for the current request or the value
+            provided is invalid, this property will return <c>null</c>.</remarks>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersionRequestProperties.SelectedController">
+            <summary>
+            Gets or sets the controller selected during a request.
+            </summary>
+            <value>The <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller</see> select during a request.
+            The default value is <c>null</c>.</value>
+            <remarks>This API is meant for infrastructure and should not be used by application code.</remarks>
+        </member>
+        <member name="T:Asp.Versioning.ControllerNameAttribute">
+            <content>
+            Provides additional implementation specific to ASP.NET Web API.
+            </content>
+            <summary>
+            Represents the metadata to describe the name of a controller.
+            </summary>
+            <remarks>This attribute is required to support service versioning on ASP.NET controllers that use
+            convention-based routing because the route is inferred from the type name and service API versions
+            may be implemented using different controller types.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.ControllerNameAttribute.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.ControllerNameAttribute"/> class.
+            </summary>
+            <param name="name">The name of the controller.</param>
+        </member>
+        <member name="P:Asp.Versioning.ControllerNameAttribute.Name">
+            <summary>
+            Gets the name of the controller.
+            </summary>
+            <value>The controller name.</value>
+        </member>
+        <member name="T:Asp.Versioning.Controllers.ActionSelectorCacheItem">
+            <summary>
+            <para>All caching is in a dedicated cache class, which may be optionally shared across selector instances.</para>
+            <para>Make this a nested class so that nobody else can conflict with our state.</para>
+            <para>Cache is initialized during ctor on a single thread.</para>
+            </summary>
+        </member>
+        <member name="T:Asp.Versioning.Controllers.ApiVersionActionSelector">
+            <summary>
+            Represents the logic for selecting a versioned, action method.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.ApiVersionActionSelector.SelectAction(System.Web.Http.Controllers.HttpControllerContext)">
+            <summary>
+            Selects and returns the action descriptor to invoke given the provided controller context.
+            </summary>
+            <param name="controllerContext">The current <see cref="T:System.Web.Http.Controllers.HttpControllerContext">controller context</see>.</param>
+            <returns>The <see cref="T:System.Web.Http.Controllers.HttpActionDescriptor">action descriptor</see> that matches the current
+            <paramref name="controllerContext">controller context</paramref>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.ApiVersionActionSelector.GetActionMapping(System.Web.Http.Controllers.HttpControllerDescriptor)">
+            <summary>
+            Creates and returns an action descriptor mapping for the specified controller descriptor.
+            </summary>
+            <param name="controllerDescriptor">The <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptor</see> to create a mapping for.</param>
+            <returns>A <see cref="T:System.Linq.ILookup`2">lookup</see>, which represents the route-to-action mapping for the
+            specified <paramref name="controllerDescriptor">controller descriptor</paramref>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.ApiVersionActionSelector.SelectActionVersion(System.Web.Http.Controllers.HttpControllerContext,System.Collections.Generic.IReadOnlyList{System.Web.Http.Controllers.HttpActionDescriptor})">
+            <summary>
+            Selects the version of an action using the provided controller context and candidate action descriptors.
+            </summary>
+            <param name="controllerContext">The current <see cref="T:System.Web.Http.Controllers.HttpControllerContext">controller context</see>.</param>
+            <param name="candidateActions">The <see cref="T:System.Collections.Generic.IReadOnlyList`1">read-only list</see> of candidate
+            <see cref="T:System.Web.Http.Controllers.HttpActionDescriptor">action descriptors</see> to select from.</param>
+            <returns>The matching <see cref="T:System.Web.Http.Controllers.HttpActionDescriptor">action descriptor</see> or <c>null</c> is no
+            match is found.</returns>
+            <remarks>This method should return <c>null</c> if either no match is found or the matched action is
+            ambiguous among the provided list of <paramref name="candidateActions">candidate actions</paramref>.</remarks>
+        </member>
+        <member name="T:Asp.Versioning.Controllers.ApiVersionParameterBinding">
+            <summary>
+            Represents the binding for an <see cref="T:Asp.Versioning.ApiVersion">API version</see> parameter.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.ApiVersionParameterBinding.#ctor(System.Web.Http.Controllers.HttpParameterDescriptor)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Controllers.ApiVersionParameterBinding"/> class.
+            </summary>
+            <param name="descriptor">The <see cref="T:System.Web.Http.Controllers.HttpParameterDescriptor">parameter descriptor</see> associated with the binding.</param>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.ApiVersionParameterBinding.ExecuteBindingAsync(System.Web.Http.Metadata.ModelMetadataProvider,System.Web.Http.Controllers.HttpActionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Controllers.ApiVersionParameterBinding.Create(System.Web.Http.Controllers.HttpParameterDescriptor)">
+            <summary>
+            Creates and returns a new parameter binding for the specified descriptor.
+            </summary>
+            <param name="descriptor">The <see cref="T:System.Web.Http.Controllers.HttpParameterDescriptor">parameter descriptor</see> to create a binding for.</param>
+            <returns>A new <see cref="T:System.Web.Http.Controllers.HttpParameterBinding">parameter binding</see>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Controllers.HttpControllerDescriptorGroup">
+            <summary>
+            Represents a HTTP controller descriptor that is a grouped set of other HTTP controller descriptors.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.#ctor(System.Web.Http.Controllers.HttpControllerDescriptor[])">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Controllers.HttpControllerDescriptorGroup"/> class.
+            </summary>
+            <param name="controllerDescriptors">An <see cref="T:System.Array">array</see> of
+            <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">HTTP controller descriptors</see>.</param>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.#ctor(System.Web.Http.HttpConfiguration,System.String,System.Web.Http.Controllers.HttpControllerDescriptor[])">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Controllers.HttpControllerDescriptorGroup"/> class.
+            </summary>
+            <param name="configuration">The <see cref="T:System.Web.Http.HttpConfiguration">configuration</see> associated with the controller descriptor.</param>
+            <param name="controllerName">The name of the controller the controller descriptor represents.</param>
+            <param name="controllerDescriptors">An <see cref="T:System.Array">array</see> of
+            <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">HTTP controller descriptors</see>.</param>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.#ctor(System.Collections.Generic.IReadOnlyList{System.Web.Http.Controllers.HttpControllerDescriptor})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Controllers.HttpControllerDescriptorGroup"/> class.
+            </summary>
+            <param name="controllerDescriptors">A <see cref="T:System.Collections.Generic.IReadOnlyList`1">read-only list</see> of
+            <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">HTTP controller descriptors</see>.</param>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.#ctor(System.Web.Http.HttpConfiguration,System.String,System.Collections.Generic.IReadOnlyList{System.Web.Http.Controllers.HttpControllerDescriptor})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Controllers.HttpControllerDescriptorGroup"/> class.
+            </summary>
+            <param name="configuration">The <see cref="T:System.Web.Http.HttpConfiguration">configuration</see> associated with the controller descriptor.</param>
+            <param name="controllerName">The name of the controller the controller descriptor represents.</param>
+            <param name="controllerDescriptors">A <see cref="T:System.Collections.Generic.IReadOnlyList`1">read-only list</see> of
+            <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">HTTP controller descriptors</see>.</param>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.CreateController(System.Net.Http.HttpRequestMessage)">
+            <summary>
+            Creates and returns a controller for the specified request.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">request</see> to create a controller for.</param>
+            <returns>A new <see cref="T:System.Web.Http.Controllers.IHttpController">controller</see> instance.</returns>
+            <remarks>The default implementation matches the <see cref="T:Asp.Versioning.ApiVersion">API version</see> specified in the
+            <paramref name="request"/> to the <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptor</see> with
+            the matching, declared version. If a version was not specified in the <paramref name="request"/> or none of
+            the <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptors</see> match the requested version, then
+            the <see cref="T:System.Web.Http.Controllers.IHttpController">controller</see> is created using the first item in the group.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.GetCustomAttributes``1(System.Boolean)">
+            <summary>
+            Returns a collection of attributes for the controller descriptor.
+            </summary>
+            <typeparam name="T">The <see cref="T:System.Type">type</see> of attribute requested.</typeparam>
+            <param name="inherit">Indicates whether to search the controller descriptor's inheritance chain.</param>
+            <returns>A <see cref="T:System.Collections.ObjectModel.Collection`1">collection</see> of the requested <typeparamref name="T">attributes</typeparamref>.</returns>
+            <remarks>The default implementation aggregates the matching attributes from all
+            <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptors</see> in the group.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.GetFilters">
+            <summary>
+            Returns a collection of filters for the controller descriptor.
+            </summary>
+            <returns>A <see cref="T:System.Collections.ObjectModel.Collection`1">collection</see> of <see cref="T:System.Web.Http.Filters.IFilter">filters</see>.</returns>
+            <remarks>The default implementation aggregates the filters from all
+            <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptors</see> in the group.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.GetEnumerator">
+            <summary>
+            Returns an iterator that can be used to enumerate the controller descriptors in the group.
+            </summary>
+            <returns>An <see cref="T:System.Collections.Generic.IEnumerator`1">enumerator</see> for a sequence of
+            <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptors</see>.</returns>
+        </member>
+        <member name="P:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.Item(System.Int32)">
+            <summary>
+            Gets the item in the group at the specified index.
+            </summary>
+            <param name="index">The zero-based index of the item to retrieve.</param>
+            <returns>The <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptor</see> at the specified <paramref name="index"/>.</returns>
+        </member>
+        <member name="P:Asp.Versioning.Controllers.HttpControllerDescriptorGroup.Count">
+            <summary>
+            Gets the number of items in the group.
+            </summary>
+            <value>The total number of items in the group.</value>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase">
+            <content>
+            Provides additional implementation specific to Microsoft ASP.NET Web API.
+            </content>
+            <summary>
+            Represents the base implementation of a builder for API versions applied to a controller action.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase.ApplyTo(System.Web.Http.Controllers.HttpActionDescriptor)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase.#ctor(Asp.Versioning.Conventions.IControllerNameConvention)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase"/> class.
+            </summary>
+            <param name="namingConvention">The <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller naming convention</see>.</param>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase.IsEmpty">
+            <inheritdoc />
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase.MappedVersions">
+            <summary>
+            Gets the collection of API versions mapped to the current action.
+            </summary>
+            <value>A <see cref="T:System.Collections.Generic.ICollection`1">collection</see> of mapped <see cref="T:Asp.Versioning.ApiVersion">API versions</see>.</value>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase.NamingConvention">
+            <summary>
+            Gets the controller naming convention associated with the builder.
+            </summary>
+            <value>The <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller naming convention</see>.</value>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderBase.MergeAttributesWithConventions(System.Collections.Generic.IReadOnlyList{System.Object})">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ApiVersionConventionBuilder">
+            <content>
+            Provides additional implementation specific ASP.NET Web API.
+            </content>
+            <summary>
+            Represents an object used to configure and create API version conventions for a controllers and their actions.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ApiVersionConventionBuilder.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ApiVersionConventionBuilder"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ApiVersionConventionBuilder.#ctor(Asp.Versioning.Conventions.IControllerNameConvention)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ApiVersionConventionBuilder"/> class.
+            </summary>
+            <param name="namingConvention">The <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller naming convention</see>.</param>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ApiVersionConventionBuilder.NamingConvention">
+            <summary>
+            Gets the controller naming convention associated with the builder.
+            </summary>
+            <value>The <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller naming convention</see>.</value>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ApiVersionConventionBuilder.ControllerConventionBuilders">
+            <summary>
+            Gets a collection of controller convention builders.
+            </summary>
+            <value>A <see cref="T:System.Collections.Generic.IDictionary`2">collection</see> of <see cref="T:Asp.Versioning.Conventions.IControllerConventionBuilder">controller convention builders</see>.</value>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ApiVersionConventionBuilder.ControllerConventions">
+            <summary>
+            Gets a collection of controller conventions.
+            </summary>
+            <value>A <see cref="T:System.Collections.Generic.IList`1">list</see> of <see cref="T:Asp.Versioning.Conventions.IControllerConvention">controller conventions</see>.</value>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ApiVersionConventionBuilder.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ApiVersionConventionBuilder.Controller``1">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ApiVersionConventionBuilder.Controller(System.Type)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ApiVersionConventionBuilder.Add(Asp.Versioning.Conventions.IControllerConvention)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ApiVersionConventionBuilder.ApplyTo(System.Web.Http.Controllers.HttpControllerDescriptor)">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilderBase">
+            <summary>
+            Represents the base implementation of a builder for API versions applied to a controller.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilderBase.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilderBase"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilderBase.#ctor(Asp.Versioning.Conventions.IControllerNameConvention)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilderBase"/> class.
+            </summary>
+            <param name="namingConvention">The <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller naming convention</see>.</param>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilderBase.NamingConvention">
+            <summary>
+            Gets the controller naming convention associated with the collator.
+            </summary>
+            <value>The <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller naming convention</see>.</value>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilderBase.ApplyTo(System.Web.Http.Controllers.HttpControllerDescriptor)">
+            <summary>
+            Applies the builder conventions to the specified controller.
+            </summary>
+            <param name="item">The <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptor</see>
+            to apply the conventions to.</param>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilderBase.TryGetConvention(System.Reflection.MethodInfo,Asp.Versioning.Conventions.IApiVersionConvention{System.Web.Http.Controllers.HttpActionDescriptor}@)">
+            <summary>
+            Attempts to get the convention for the specified action method.
+            </summary>
+            <param name="method">The <see cref="T:System.Reflection.MethodInfo">method</see> representing the action to retrieve the convention for.</param>
+            <param name="convention">The retrieved <see cref="T:Asp.Versioning.Conventions.IApiVersionConvention`1">convention</see> or <c>null</c>.</param>
+            <returns>True if the convention was successfully retrieved; otherwise, false.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.DefaultControllerNameConvention">
+            <summary>
+            Represents the default <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller name convention</see>.
+            </summary>
+            <remarks>This convention will strip the <b>Controller</b> suffix as well as any trailing numeric values.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.DefaultControllerNameConvention.NormalizeName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.Conventions.OriginalControllerNameConvention">
+            <content>
+            Provides additional implementation specific to ASP.NET Web API.
+            </content>
+            <summary>
+            Represents the original <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller name convention</see>.
+            </summary>
+            <remarks>This convention will apply the original convention which only strips the <b>Controller</b> suffix.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.OriginalControllerNameConvention.NormalizeName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.OriginalControllerNameConvention.GroupName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder">
+            <summary>
+            Represents a builder for API versions applied to a controller action.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.#ctor(Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/> class.
+            </summary>
+            <param name="controllerBuilder">The <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder">controller builder</see>
+            the action builder belongs to.</param>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.ControllerBuilder">
+            <summary>
+            Gets the controller builder the action builder belongs to.
+            </summary>
+            <value>The associated <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder"/>.</value>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.ControllerType">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.Action(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <param name="actionMethod">The <see cref="T:System.Reflection.MethodInfo">method</see> representing the controller action.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.MapToApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Maps the specified API version to the configured controller action.
+            </summary>
+            <param name="apiVersion">The <see cref="T:Asp.Versioning.ApiVersion">API version</see> to map to the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.IsApiVersionNeutral">
+            <summary>
+            Indicates that the action is API version-neutral.
+            </summary>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.HasApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is supported by the configured action.
+            </summary>
+            <param name="apiVersion">The supported <see cref="T:Asp.Versioning.ApiVersion">API version</see> implemented by the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.HasDeprecatedApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is deprecated by the configured action.
+            </summary>
+            <param name="apiVersion">The deprecated <see cref="T:Asp.Versioning.ApiVersion">API version</see> implemented by the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.AdvertisesApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is advertised by the configured action.
+            </summary>
+            <param name="apiVersion">The advertised <see cref="T:Asp.Versioning.ApiVersion">API version</see> not directly implemented by the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder.AdvertisesDeprecatedApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is advertised and deprecated by the configured action.
+            </summary>
+            <param name="apiVersion">The advertised, but deprecated <see cref="T:Asp.Versioning.ApiVersion">API version</see> not directly implemented by the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection">
+            <summary>
+            Represents a collection of controller action convention builders.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection.#ctor(Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection"/> class.
+            </summary>
+            <param name="controllerBuilder">The associated <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder">controller convention builder</see>.</param>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection.GetOrAdd(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or adds a controller action convention builder for the specified method.
+            </summary>
+            <param name="actionMethod">The controller action method to get or add the convention builder for.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder">controller action convention builder</see>.</returns>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection.TryGetValue(System.Reflection.MethodInfo,Asp.Versioning.Conventions.ActionApiVersionConventionBuilder@)">
+            <summary>
+            Attempts to retrieve the controller action convention builder for the specified method.
+            </summary>
+            <param name="actionMethod">The controller action method to get the convention builder for.</param>
+            <param name="actionBuilder">The <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder">controller action convention builder</see> or <c>null</c>.</param>
+            <returns>True if the <paramref name="actionBuilder">action builder</paramref> is successfully retrieved; otherwise, false.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection.GetEnumerator">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection`1">
+            <summary>
+            Represents a collection of controller action convention builders.
+            </summary>
+            <typeparam name="T">The type of item the convention builder is for.</typeparam>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection`1.#ctor(Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder{`0})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection`1"/> class.
+            </summary>
+            <param name="controllerBuilder">The associated <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1">controller convention builder</see>.</param>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection`1.GetOrAdd(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or adds a controller action convention builder for the specified method.
+            </summary>
+            <param name="actionMethod">The controller action method to get or add the convention builder for.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1">controller action convention builder</see>.</returns>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection`1.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection`1.TryGetValue(System.Reflection.MethodInfo,Asp.Versioning.Conventions.ActionApiVersionConventionBuilder{`0}@)">
+            <summary>
+            Attempts to retrieve the controller action convention builder for the specified method.
+            </summary>
+            <param name="actionMethod">The controller action method to get the convention builder for.</param>
+            <param name="actionBuilder">The <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1">controller action convention builder</see> or <c>null</c>.</param>
+            <returns>True if the <paramref name="actionBuilder">action builder</paramref> is successfully retrieved; otherwise, false.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection`1.GetEnumerator">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1">
+            <summary>
+            Represents a builder for API versions applied to a controller action.
+            </summary>
+            <typeparam name="T">The type of item the convention builder is for.</typeparam>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1.#ctor(Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder{`0})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/> class.
+            </summary>
+            <param name="controllerBuilder">The <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1">controller builder</see>
+            the action builder belongs to.</param>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1.ControllerBuilder">
+            <summary>
+            Gets the controller builder the action builder belongs to.
+            </summary>
+            <value>The associated <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1"/>.</value>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1.Action(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <param name="actionMethod">The <see cref="T:System.Reflection.MethodInfo">method</see> representing the controller action.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+            <remarks>This API is meant for infrastructure and should not be used by application code.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1.MapToApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Maps the specified API version to the configured controller action.
+            </summary>
+            <param name="apiVersion">The <see cref="T:Asp.Versioning.ApiVersion">API version</see> to map to the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1.IsApiVersionNeutral">
+            <summary>
+            Indicates that the action is API version-neutral.
+            </summary>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1.HasApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is supported by the configured action.
+            </summary>
+            <param name="apiVersion">The supported <see cref="T:Asp.Versioning.ApiVersion">API version</see> implemented by the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1.HasDeprecatedApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is deprecated by the configured action.
+            </summary>
+            <param name="apiVersion">The deprecated <see cref="T:Asp.Versioning.ApiVersion">API version</see> implemented by the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1.AdvertisesApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is advertised by the configured action.
+            </summary>
+            <param name="apiVersion">The advertised <see cref="T:Asp.Versioning.ApiVersion">API version</see> not directly implemented by the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1.AdvertisesDeprecatedApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is advertised and deprecated by the configured action.
+            </summary>
+            <param name="apiVersion">The advertised, but deprecated <see cref="T:Asp.Versioning.ApiVersion">API version</see> not directly implemented by the action.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ActionConventionBuilderExtensions">
+            <summary>
+            Provides extension methods for <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder"/> and <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder`1"/> interfaces.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionConventionBuilderExtensions.Action``1(Asp.Versioning.Conventions.IActionConventionBuilder{``0},System.Linq.Expressions.Expression{System.Action{``0}})">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <typeparam name="TController">The type of controller.</typeparam>
+            <param name="builder">The extended <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder`1"/>.</param>
+            <param name="actionExpression">The <see cref="T:System.Linq.Expressions.Expression`1">expression</see> representing the controller action method.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionConventionBuilderExtensions.Action``2(Asp.Versioning.Conventions.IActionConventionBuilder{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <typeparam name="TController">The type of controller.</typeparam>
+            <typeparam name="TResult">The type of action result.</typeparam>
+            <param name="builder">The extended <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder`1"/>.</param>
+            <param name="actionExpression">The <see cref="T:System.Linq.Expressions.Expression`1">expression</see> representing the controller action method.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ActionConventionBuilderExtensions.Action(Asp.Versioning.Conventions.IActionConventionBuilder,System.String,System.Type[])">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <param name="builder">The extended <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</param>
+            <param name="methodName">The name of the action method.</param>
+            <param name="argumentTypes">The optional array of action method argument types.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+            <remarks>The specified <paramref name="methodName">method name</paramref> must refer to a public, non-static action method.
+            If there is only one corresponding match found, then the <paramref name="argumentTypes">argument types</paramref> are ignored;
+            otherwise, the <paramref name="argumentTypes">argument types</paramref> are used for method overload resolution. Action
+            methods that have the <see cref="T:System.Web.Http.NonActionAttribute"/> applied will also be ignored.</remarks>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder">
+            <summary>
+            Represents a builder for API versions applied to a controller.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.#ctor(System.Type)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder"/> class.
+            </summary>
+            <param name="controllerType">The <see cref="T:System.Type">type</see> of controller the convention builder is for.</param>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.#ctor(System.Type,Asp.Versioning.Conventions.IControllerNameConvention)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder"/> class.
+            </summary>
+            <param name="controllerType">The <see cref="T:System.Type">type</see> of controller the convention builder is for.</param>
+            <param name="namingConvention">The <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller naming convention</see>.</param>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.ControllerType">
+            <inheritdoc />
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.ActionBuilders">
+            <summary>
+            Gets a collection of controller action convention builders.
+            </summary>
+            <value>A <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection">collection</see> of
+            <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder">controller action convention builders</see>.</value>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.IsApiVersionNeutral">
+            <summary>
+            Indicates that the controller is API version-neutral.
+            </summary>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.HasApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is supported by the configured controller.
+            </summary>
+            <param name="apiVersion">The supported <see cref="T:Asp.Versioning.ApiVersion">API version</see> implemented by the controller.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.HasDeprecatedApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is deprecated by the configured controller.
+            </summary>
+            <param name="apiVersion">The deprecated <see cref="T:Asp.Versioning.ApiVersion">API version</see> implemented by the controller.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.AdvertisesApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is advertised by the configured controller.
+            </summary>
+            <param name="apiVersion">The advertised <see cref="T:Asp.Versioning.ApiVersion">API version</see> not directly implemented by the controller.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.AdvertisesDeprecatedApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is advertised and deprecated by the configured controller.
+            </summary>
+            <param name="apiVersion">The advertised, but deprecated <see cref="T:Asp.Versioning.ApiVersion">API version</see> not directly implemented by the controller.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.Action(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <param name="actionMethod">The <see cref="T:System.Reflection.MethodInfo">method</see> representing the controller action.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder.TryGetConvention(System.Reflection.MethodInfo,Asp.Versioning.Conventions.IApiVersionConvention{System.Web.Http.Controllers.HttpActionDescriptor}@)">
+            <summary>
+            Attempts to get the convention for the specified action method.
+            </summary>
+            <param name="method">The <see cref="T:System.Reflection.MethodInfo">method</see> representing the action to retrieve the convention for.</param>
+            <param name="convention">The retrieved <see cref="T:Asp.Versioning.Conventions.IApiVersionConvention`1">convention</see> or <c>null</c>.</param>
+            <returns>True if the convention was successfully retrieved; otherwise, false.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1">
+            <summary>
+            Represents a builder for API versions applied to a controller.
+            </summary>
+            <typeparam name="T">The type of item the convention builder is for.</typeparam>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.#ctor(Asp.Versioning.Conventions.IControllerNameConvention)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1"/> class.
+            </summary>
+            <param name="namingConvention">The <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller naming convention</see>.</param>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.ActionBuilders">
+            <summary>
+            Gets a collection of controller action convention builders.
+            </summary>
+            <value>A <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilderCollection`1">collection</see> of
+            <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1">controller action convention builders</see>.</value>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.IsApiVersionNeutral">
+            <summary>
+            Indicates that the controller is API version-neutral.
+            </summary>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.HasApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is supported by the configured controller.
+            </summary>
+            <param name="apiVersion">The supported <see cref="T:Asp.Versioning.ApiVersion">API version</see> implemented by the controller.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.HasDeprecatedApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is deprecated by the configured controller.
+            </summary>
+            <param name="apiVersion">The deprecated <see cref="T:Asp.Versioning.ApiVersion">API version</see> implemented by the controller.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.AdvertisesApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is advertised by the configured controller.
+            </summary>
+            <param name="apiVersion">The advertised <see cref="T:Asp.Versioning.ApiVersion">API version</see> not directly implemented by the controller.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.AdvertisesDeprecatedApiVersion(Asp.Versioning.ApiVersion)">
+            <summary>
+            Indicates that the specified API version is advertised and deprecated by the configured controller.
+            </summary>
+            <param name="apiVersion">The advertised, but deprecated <see cref="T:Asp.Versioning.ApiVersion">API version</see> not directly implemented by the controller.</param>
+            <returns>The original <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.Action(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <param name="actionMethod">The <see cref="T:System.Reflection.MethodInfo">method</see> representing the controller action.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+            <remarks>This API is meant for infrastructure and should not be used by application code.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1.TryGetConvention(System.Reflection.MethodInfo,Asp.Versioning.Conventions.IApiVersionConvention{System.Web.Http.Controllers.HttpActionDescriptor}@)">
+            <summary>
+            Attempts to get the convention for the specified action method.
+            </summary>
+            <param name="method">The <see cref="T:System.Reflection.MethodInfo">method</see> representing the action to retrieve the convention for.</param>
+            <param name="convention">The retrieved <see cref="T:Asp.Versioning.Conventions.IApiVersionConvention`1">convention</see> or <c>null</c>.</param>
+            <returns>True if the convention was successfully retrieved; otherwise, false.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ControllerConventionBuilderExtensions">
+            <summary>
+            Provides extension methods for <see cref="T:Asp.Versioning.Conventions.IControllerConventionBuilder"/> and <see cref="T:Asp.Versioning.Conventions.IControllerConventionBuilder`1"/> interfaces.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerConventionBuilderExtensions.Action``1(Asp.Versioning.Conventions.IControllerConventionBuilder{``0},System.Linq.Expressions.Expression{System.Action{``0}})">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <typeparam name="TController">The type of controller.</typeparam>
+            <param name="builder">The extended <see cref="T:Asp.Versioning.Conventions.IControllerConventionBuilder`1"/>.</param>
+            <param name="actionExpression">The <see cref="T:System.Linq.Expressions.Expression`1">expression</see> representing the controller action method.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerConventionBuilderExtensions.Action``2(Asp.Versioning.Conventions.IControllerConventionBuilder{``0},System.Linq.Expressions.Expression{System.Func{``0,``1}})">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <typeparam name="TController">The type of controller.</typeparam>
+            <typeparam name="TResult">The type of action result.</typeparam>
+            <param name="builder">The extended <see cref="T:Asp.Versioning.Conventions.ControllerApiVersionConventionBuilder`1"/>.</param>
+            <param name="actionExpression">The <see cref="T:System.Linq.Expressions.Expression`1">expression</see> representing the controller action method.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerConventionBuilderExtensions.Action(Asp.Versioning.Conventions.IControllerConventionBuilder,System.String,System.Type[])">
+            <summary>
+            Gets or creates the convention builder for the specified controller action method.
+            </summary>
+            <param name="builder">The extended <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder"/>.</param>
+            <param name="methodName">The name of the action method.</param>
+            <param name="argumentTypes">The optional array of action method argument types.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.ActionApiVersionConventionBuilder"/>.</returns>
+            <remarks>The specified <paramref name="methodName">method name</paramref> must refer to a public, non-static action method.
+            If there is only one corresponding match found, then the <paramref name="argumentTypes">argument types</paramref> are ignored;
+            otherwise, the <paramref name="argumentTypes">argument types</paramref> are used for method overload resolution. Action
+            methods that have the <see cref="T:System.Web.Http.NonActionAttribute"/> applied will also be ignored.</remarks>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.ControllerNameConvention">
+            <summary>
+            Represents the base implementation for a <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller name convention</see>.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerNameConvention.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.ControllerNameConvention"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerNameConvention.NormalizeName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerNameConvention.GroupName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ControllerNameConvention.Default">
+            <summary>
+            Gets the default controller name convention.
+            </summary>
+            <value>The default <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller name convention</see>.</value>
+            <remarks>This convention will strip the <b>Controller</b> suffix as well as any trailing numeric values.</remarks>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ControllerNameConvention.Original">
+            <summary>
+            Gets the original controller name convention.
+            </summary>
+            <value>The original <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller name convention</see>.</value>
+            <remarks>This convention will apply the original convention which only strips the <b>Controller</b> suffix.</remarks>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.ControllerNameConvention.Grouped">
+            <summary>
+            Gets the grouped controller name convention.
+            </summary>
+            <value>The grouped <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller name convention</see>.</value>
+            <remarks>This convention will apply the original convention which strips the <b>Controller</b> suffix from the
+            controller name. Any trailing numbers will also be stripped from controller name, but only for the purposes
+            of grouping.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.ControllerNameConvention.TrimTrailingNumbers(System.String)">
+            <summary>
+            Trims any trailing numeric characters from the specified name.
+            </summary>
+            <param name="name">The name to trim any trailing numbers from.</param>
+            <returns>The <paramref name="name"/> with any trailing numbers from its suffix.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.GroupedControllerNameConvention">
+            <summary>
+            Represents the grouped <see cref="T:Asp.Versioning.Conventions.IControllerNameConvention">controller name convention</see>.
+            </summary>
+            <remarks>This convention will apply the original convention which strips the <b>Controller</b> suffix from the
+            controller name. Any trailing numbers will also be stripped from controller name, but only for the purposes
+            of grouping.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.GroupedControllerNameConvention.GroupName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.Conventions.IActionConventionBuilder">
+            <summary>
+            Defines the behavior of a convention builder for a controller action.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.IActionConventionBuilder.ControllerType">
+            <summary>
+            Gets the type of controller the convention builder is for.
+            </summary>
+            <value>The corresponding controller <see cref="T:System.Type">type</see>.</value>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IActionConventionBuilder.Action(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or creates a convention builder for the specified controller action method.
+            </summary>
+            <param name="actionMethod">The controller action <see cref="T:System.Reflection.MethodInfo">method</see>
+            to get or create a convention for.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder"/>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.IActionConventionBuilder`1">
+            <summary>
+            Defines the behavior of a convention builder for a controller action.
+            </summary>
+            <typeparam name="T">The type of item the convention builder is for.</typeparam>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IActionConventionBuilder`1.Action(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or creates a convention builder for the specified controller action method.
+            </summary>
+            <param name="actionMethod">The controller action <see cref="T:System.Reflection.MethodInfo">method</see>
+            to get or create a convention for.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.IApiVersionConventionBuilder">
+            <summary>
+            Defines the behavior of an API version convention builder.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.IApiVersionConventionBuilder.Count">
+            <summary>
+            Gets the count of configured conventions.
+            </summary>
+            <value>The total count of configured conventions.</value>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IApiVersionConventionBuilder.Controller(System.Type)">
+            <summary>
+            Gets or creates the convention builder for the specified controller.
+            </summary>
+            <param name="controllerType">The <see cref="T:System.Type">type</see> of controller to build conventions for.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.IControllerConventionBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IApiVersionConventionBuilder.Controller``1">
+            <summary>
+            Gets or creates the convention builder for the specified controller.
+            </summary>
+            <typeparam name="TController">The <see cref="T:System.Type">type</see> of controller to build conventions for.</typeparam>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.IControllerConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IApiVersionConventionBuilder.ApplyTo(System.Web.Http.Controllers.HttpControllerDescriptor)">
+            <summary>
+            Applies the defined API version conventions to the specified controller.
+            </summary>
+            <param name="controller">The <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller</see> to apply configured conventions to.</param>
+            <returns>True if any conventions were applied to the <paramref name="controller">controller</paramref>;
+            otherwise, false.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IApiVersionConventionBuilder.Add(Asp.Versioning.Conventions.IControllerConvention)">
+            <summary>
+            Adds a new convention applied to all controllers.
+            </summary>
+            <param name="convention">The <see cref="T:Asp.Versioning.Conventions.IControllerConvention">convention</see> to be applied.</param>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.IControllerConvention">
+            <summary>
+            Defines the behavior of a controller convention.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IControllerConvention.Apply(Asp.Versioning.Conventions.IControllerConventionBuilder,System.Web.Http.Controllers.HttpControllerDescriptor)">
+            <summary>
+            Applies a controller convention given the specified builder and model.
+            </summary>
+            <param name="builder">The <see cref="T:Asp.Versioning.Conventions.IControllerConventionBuilder">builder</see> used to apply conventions.</param>
+            <param name="controller">The controller to build conventions from.</param>
+            <returns>True if any conventions were applied to the <paramref name="controller">descriptor</paramref>; otherwise, false.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.IControllerConventionBuilder">
+            <summary>
+            Defines the behavior of a convention builder for a controller.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.Conventions.IControllerConventionBuilder.ControllerType">
+            <summary>
+            Gets the type of controller the convention builder is for.
+            </summary>
+            <value>The corresponding controller <see cref="T:System.Type">type</see>.</value>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IControllerConventionBuilder.Action(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or creates a convention builder for the specified controller action method.
+            </summary>
+            <param name="actionMethod">The controller action <see cref="T:System.Reflection.MethodInfo">method</see>
+            to get or create a convention for.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder"/>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.IControllerConventionBuilder`1">
+            <summary>
+            Defines the behavior of a convention builder for a controller.
+            </summary>
+            <typeparam name="T">The type of item the convention builder is for.</typeparam>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IControllerConventionBuilder`1.Action(System.Reflection.MethodInfo)">
+            <summary>
+            Gets or creates a convention builder for the specified controller action method.
+            </summary>
+            <param name="actionMethod">The controller action <see cref="T:System.Reflection.MethodInfo">method</see>
+            to get or create a convention for.</param>
+            <returns>A new or existing <see cref="T:Asp.Versioning.Conventions.IActionConventionBuilder`1"/>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.IControllerNameConvention">
+            <summary>
+             Defines the behavior of a convention for controller names.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IControllerNameConvention.NormalizeName(System.String)">
+            <summary>
+            Normalizes the specified controller name.
+            </summary>
+            <param name="controllerName">The name of the controller.</param>
+            <returns>The normalized name of the specified controller.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.IControllerNameConvention.GroupName(System.String)">
+            <summary>
+            Gets the name used for grouping the specified controller.
+            </summary>
+            <param name="controllerName">The name of the controller.</param>
+            <returns>The group name of the specified controller.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Conventions.VersionByNamespaceConvention">
+            <summary>
+            Represents a convention which applies an API to a controller by its defined namespace.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.VersionByNamespaceConvention.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.VersionByNamespaceConvention"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.VersionByNamespaceConvention.#ctor(Asp.Versioning.NamespaceParser)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Conventions.VersionByNamespaceConvention"/> class.
+            </summary>
+            <param name="parser">The <see cref="T:Asp.Versioning.NamespaceParser">parser</see> used by the convention.</param>
+        </member>
+        <member name="M:Asp.Versioning.Conventions.VersionByNamespaceConvention.Apply(Asp.Versioning.Conventions.IControllerConventionBuilder,System.Web.Http.Controllers.HttpControllerDescriptor)">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.DefaultApiVersionReporter">
+            <content>
+            Provides additional implementation specific to ASP.NET Web API.
+            </content>
+            <summary>
+            Represents the default API version reporter.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.DefaultApiVersionReporter.#ctor(Asp.Versioning.ISunsetPolicyManager,System.String,System.String,Asp.Versioning.ApiVersionMapping)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.DefaultApiVersionReporter"/> class.
+            </summary>
+            <param name="sunsetPolicyManager">The <see cref="T:Asp.Versioning.ISunsetPolicyManager">manager</see> used to resolve sunset policies.</param>
+            <param name="supportedHeaderName">The HTTP header name used for supported API versions.
+            The default value is "api-supported-versions".</param>
+            <param name="deprecatedHeaderName">THe HTTP header name used for deprecated API versions.
+            The default value is "api-deprecated-versions".</param>
+            <param name="mapping">One or more of API versioning mappings. The default value is
+            <see cref="F:Asp.Versioning.ApiVersionMapping.Explicit"/> and <see cref="F:Asp.Versioning.ApiVersionMapping.Implicit"/>.</param>
+        </member>
+        <member name="P:Asp.Versioning.DefaultApiVersionReporter.Mapping">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.DefaultApiVersionReporter.Report(System.Net.Http.HttpResponseMessage,Asp.Versioning.ApiVersionModel)">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.Dispatcher.ApiVersionControllerSelector">
+            <summary>
+            Represents the logic for selecting a versioned controller.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Dispatcher.ApiVersionControllerSelector.#ctor(System.Web.Http.HttpConfiguration,Asp.Versioning.ApiVersioningOptions)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Dispatcher.ApiVersionControllerSelector"/> class.
+            </summary>
+            <param name="configuration">The <see cref="T:System.Web.Http.HttpConfiguration">configuration</see> to initialize
+            the controller selector with.</param>
+            <param name="options">The <see cref="T:Asp.Versioning.ApiVersioningOptions">service versioning options</see>
+            associated with the controller selector.</param>
+        </member>
+        <member name="M:Asp.Versioning.Dispatcher.ApiVersionControllerSelector.GetControllerMapping">
+            <summary>
+            Creates and returns a controller descriptor mapping.
+            </summary>
+            <returns>A <see cref="T:System.Collections.Generic.IDictionary`2">collection</see> of route-to-controller mapping.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Dispatcher.ApiVersionControllerSelector.SelectController(System.Net.Http.HttpRequestMessage)">
+            <summary>
+            Selects and returns the controller descriptor to invoke given the provided request.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">request</see> to get a controller descriptor for.</param>
+            <returns>The <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptor</see> that matches the specified <paramref name="request"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Dispatcher.ApiVersionControllerSelector.GetControllerName(System.Net.Http.HttpRequestMessage)">
+            <summary>
+            Gets the name of the controller for the specified request.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">request</see> to the controller name for.</param>
+            <returns>The name of the controller for the specified <paramref name="request"/>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter">
+            <summary>
+            Represents a media type formatter for problem details based on https://tools.ietf.org/html/rfc7807.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter.#ctor(System.Net.Http.Formatting.JsonMediaTypeFormatter)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter"/> class.
+            </summary>
+            <param name="formatter">The existing instance to derive from.</param>
+        </member>
+        <member name="P:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter.DefaultMediaType">
+            <summary>
+            Gets the default media type.
+            </summary>
+            <value>Returns the media type for application/problem+json.</value>
+        </member>
+        <member name="M:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter.CanReadType(System.Type)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter.CanWriteType(System.Type)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter.WriteToStreamAsync(System.Type,System.Object,System.IO.Stream,System.Net.Http.HttpContent,System.Net.TransportContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Formatting.ProblemDetailsMediaTypeFormatter.SetDefaultContentHeaders(System.Type,System.Net.Http.Headers.HttpContentHeaders,System.Net.Http.Headers.MediaTypeHeaderValue)">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.HeaderApiVersionReader">
+            <content>
+            Provides the implementation for ASP.NET Web API.
+            </content>
+            <summary>
+            Represents an API version reader that reads the value from a HTTP header.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.HeaderApiVersionReader.Read(System.Net.Http.HttpRequestMessage)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.HeaderApiVersionReader.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.HeaderApiVersionReader"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.HeaderApiVersionReader.#ctor(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.HeaderApiVersionReader"/> class.
+            </summary>
+            <param name="headerNames">A <see cref="T:System.Collections.Generic.IEnumerable`1">sequence</see> of HTTP header names to read the API version from.</param>
+        </member>
+        <member name="M:Asp.Versioning.HeaderApiVersionReader.#ctor(System.String,System.String[])">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.HeaderApiVersionReader"/> class.
+            </summary>
+            <param name="headerName">The required HTTP header name to read the API version from.</param>
+            <param name="otherHeaderNames">An array of other HTTP header names to read the API version from.</param>
+        </member>
+        <member name="P:Asp.Versioning.HeaderApiVersionReader.HeaderNames">
+            <summary>
+            Gets a collection of HTTP header names that the API version can be read from.
+            </summary>
+            <value>A <see cref="T:System.Collections.Generic.ICollection`1">collection</see> of HTTP header names.</value>
+            <remarks>HTTP header names are evaluated in a case-insensitive manner.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.HeaderApiVersionReader.AddParameters(Asp.Versioning.IApiVersionParameterDescriptionContext)">
+            <summary>
+            Provides API version parameter descriptions supported by the current reader using the supplied provider.
+            </summary>
+            <param name="context">The <see cref="T:Asp.Versioning.IApiVersionParameterDescriptionContext">context</see> used to add API version parameter descriptions.</param>
+        </member>
+        <member name="T:Asp.Versioning.IProblemDetailsFactory">
+            <summary>
+            Defines the behavior of a factory to produce <see cref="T:Asp.Versioning.ProblemDetails">problem details</see>.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.IProblemDetailsFactory.CreateProblemDetails(System.Net.Http.HttpRequestMessage,System.Nullable{System.Int32},System.String,System.String,System.String,System.String)">
+            <summary>
+            Creates and returns a new problem details instance.
+            </summary>
+            <param name="request">The current <see cref="T:System.Net.Http.HttpRequestMessage">HTTP request</see>.</param>
+            <param name="statusCode">The value for <see cref="P:Asp.Versioning.ProblemDetails.Status"/>.</param>
+            <param name="title">The value for <see cref="P:Asp.Versioning.ProblemDetails.Title" />.</param>
+            <param name="type">The value for <see cref="P:Asp.Versioning.ProblemDetails.Type" />.</param>
+            <param name="detail">The value for <see cref="P:Asp.Versioning.ProblemDetails.Detail" />.</param>
+            <param name="instance">The value for <see cref="P:Asp.Versioning.ProblemDetails.Instance" />.</param>
+            <returns>A new <see cref="T:Asp.Versioning.ProblemDetails"/> instance.</returns>
+        </member>
+        <member name="T:Asp.Versioning.MediaTypeApiVersionReader">
+            <content>
+            Provides the implementation for ASP.NET Web API.
+            </content>
+            <summary>
+            Represents an API version reader that reads the value from a media type HTTP header in the request.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReader.Read(System.Net.Http.HttpRequestMessage)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReader.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.MediaTypeApiVersionReader"/> class.
+            </summary>
+            <remarks>This constructor always uses the "v" media type parameter.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReader.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.MediaTypeApiVersionReader"/> class.
+            </summary>
+            <param name="parameterName">The name of the media type parameter to read the API version from.</param>
+        </member>
+        <member name="P:Asp.Versioning.MediaTypeApiVersionReader.ParameterName">
+            <summary>
+            Gets or sets the name of the media type parameter to read the API version from.
+            </summary>
+            <value>The name of the media type parameter to read the API version from.
+            The default value is "v".</value>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReader.ReadAcceptHeader(System.Collections.Generic.ICollection{System.Net.Http.Headers.MediaTypeWithQualityHeaderValue})">
+            <summary>
+            Reads the requested API version from the HTTP Accept header.
+            </summary>
+            <param name="accept">The <see cref="T:System.Collections.Generic.ICollection`1">collection</see> of Accept
+            <see cref="T:System.Net.Http.Headers.MediaTypeWithQualityHeaderValue">headers</see> to read from.</param>
+            <returns>The API version read or <c>null</c>.</returns>
+            <remarks>The default implementation will return the first defined API version ranked by the media type
+            quality parameter.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReader.ReadContentTypeHeader(System.Net.Http.Headers.MediaTypeHeaderValue)">
+            <summary>
+            Reads the requested API version from the HTTP Content-Type header.
+            </summary>
+            <param name="contentType">The Content-Type <see cref="T:System.Net.Http.Headers.MediaTypeHeaderValue">header</see> to read from.</param>
+            <returns>The API version read or <c>null</c>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReader.AddParameters(Asp.Versioning.IApiVersionParameterDescriptionContext)">
+            <summary>
+            Provides API version parameter descriptions supported by the current reader using the supplied provider.
+            </summary>
+            <param name="context">The <see cref="T:Asp.Versioning.IApiVersionParameterDescriptionContext">context</see> used to add API version parameter descriptions.</param>
+        </member>
+        <member name="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder">
+            <content>
+            Provides additional implementation specific to ASP.NET Web API.
+            </content>
+            <summary>
+            Represents a builder for an API version reader that reads the value from a media type HTTP header in the request.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilder.Template(System.String,System.String)">
+            <summary>
+            Adds a template used to read an API version from a media type.
+            </summary>
+            <param name="template">The template used to match the media type.</param>
+            <param name="parameterName">The optional name of the API version parameter in the template.
+            If a value is not specified, there is expected to be a single template parameter.</param>
+            <returns>The current <see cref="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder"/>.</returns>
+            <remarks>The template syntax is the same used by route templates; however, constraints are not supported.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilder.Parameter(System.String)">
+            <summary>
+            Adds the name of a media type parameter to be read.
+            </summary>
+            <param name="name">The name of the media type parameter.</param>
+            <returns>The current <see cref="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilder.Exclude(System.String)">
+            <summary>
+            Excludes the specified media type from being read.
+            </summary>
+            <param name="name">The name of the media type to exclude.</param>
+            <returns>The current <see cref="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilder.Include(System.String)">
+            <summary>
+            Includes the specified media type to be read.
+            </summary>
+            <param name="name">The name of the media type to include.</param>
+            <returns>The current <see cref="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilder.Match(System.String)">
+            <summary>
+            Adds a pattern used to read an API version from a media type.
+            </summary>
+            <param name="pattern">The regular expression used to match the API version in the media type.</param>
+            <returns>The current <see cref="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder"/>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilder.Select(System.Func{System.Net.Http.HttpRequestMessage,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String}})">
+            <summary>
+            Selects one or more raw API versions read from media types.
+            </summary>
+            <param name="selector">The <see cref="T:System.Func`2">function</see> used to select results.</param>
+            <returns>The current <see cref="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder"/>.</returns>
+            <remarks>The selector will only be invoked if there is more than one value.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilder.Build">
+            <summary>
+            Creates and returns a new API version reader.
+            </summary>
+            <returns>A new <see cref="T:Asp.Versioning.IApiVersionReader">API version reader</see>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilder.AddReader(System.Func{System.Collections.Generic.IReadOnlyList{System.Net.Http.Headers.MediaTypeWithQualityHeaderValue},System.Collections.Generic.IReadOnlyList{System.String}})">
+            <summary>
+            Adds a function used to read the an API version from one or more media types.
+            </summary>
+            <param name="reader">The <see cref="T:System.Func`2">function</see> used to read the API version.</param>
+            <exception cref="T:System.ArgumentNullException"><paramref name="reader"/> is <c>null</c>.</exception>
+        </member>
+        <member name="T:Asp.Versioning.ProblemDetails">
+            <summary>
+            A machine-readable format for specifying errors in HTTP API responses based on https://tools.ietf.org/html/rfc7807.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.ProblemDetails.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.ProblemDetails"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.ProblemDetails.#ctor(System.Collections.Generic.IDictionary{System.String,System.Object})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.ProblemDetails"/> class.
+            </summary>
+            <param name="extensions">A dictionary of additional extension data.</param>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetails.Type">
+            <summary>
+            Gets or sets a URI reference [RFC3986] that identifies the problem type. This specification encourages that, when
+            dereferenced, it provide human-readable documentation for the problem type
+            (e.g., using HTML [W3C.REC-html5-20141028]). When this member is not present, its value is assumed to be
+            "about:blank".
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetails.Title">
+            <summary>
+            Gets or sets a short, human-readable summary of the problem type. It SHOULD NOT change from occurrence to occurrence
+            of the problem, except for purposes of localization(e.g., using proactive content negotiation;
+            see[RFC7231], Section 3.4).
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetails.Status">
+            <summary>
+            Gets or sets the HTTP status code([RFC7231], Section 6) generated by the origin server for this occurrence of the problem.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetails.Detail">
+            <summary>
+            Gets or sets a human-readable explanation specific to this occurrence of the problem.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetails.Instance">
+            <summary>
+            Gets or sets a URI reference that identifies the specific occurrence of the problem. It may or may not yield further information if dereferenced.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetails.Extensions">
+            <summary>
+            Gets the <see cref="T:System.Collections.Generic.IDictionary`2"/> for extension members.
+            <para>
+            Problem type definitions MAY extend the problem details object with additional members. Extension members appear in the same namespace as
+            other members of a problem type.
+            </para>
+            </summary>
+            <remarks>
+            The round-tripping behavior for <see cref="P:Asp.Versioning.ProblemDetails.Extensions"/> is determined by the implementation of the Input \ Output formatters.
+            In particular, complex types or collection types may not round-trip to the original type when using the built-in JSON or XML formatters.
+            </remarks>
+        </member>
+        <member name="T:Asp.Versioning.QueryStringApiVersionReader">
+            <content>
+            Provides the implementation for ASP.NET Web API.
+            </content>
+            <summary>
+            Represents an API version reader that reads the value from the query string in a URL.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.QueryStringApiVersionReader.Read(System.Net.Http.HttpRequestMessage)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.QueryStringApiVersionReader.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.QueryStringApiVersionReader"/> class.
+            </summary>
+            <remarks>This constructor always adds the "api-version" query string parameter.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.QueryStringApiVersionReader.#ctor(System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.QueryStringApiVersionReader"/> class.
+            </summary>
+            <param name="parameterNames">A <see cref="T:System.Collections.Generic.IEnumerable`1">sequence</see> of query string parameter names to read the API version from.</param>
+            <remarks>This constructor adds the "api-version" query string parameter if no other query parameter names are specified.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.QueryStringApiVersionReader.#ctor(System.String,System.String[])">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.QueryStringApiVersionReader"/> class.
+            </summary>
+            <param name="parameterName">The primary query string parameter name to read the API version from.</param>
+            <param name="otherParameterNames">An array of query string parameter names to read the API version from.</param>
+        </member>
+        <member name="P:Asp.Versioning.QueryStringApiVersionReader.ParameterNames">
+            <summary>
+            Gets a collection of HTTP header names that the API version can be read from.
+            </summary>
+            <value>A <see cref="T:System.Collections.Generic.ICollection`1">collection</see> of HTTP header names.</value>
+            <remarks>HTTP header names are evaluated in a case-insensitive manner.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.QueryStringApiVersionReader.AddParameters(Asp.Versioning.IApiVersionParameterDescriptionContext)">
+            <summary>
+            Provides API version parameter descriptions supported by the current reader using the supplied provider.
+            </summary>
+            <param name="context">The <see cref="T:Asp.Versioning.IApiVersionParameterDescriptionContext">context</see> used to add API version parameter descriptions.</param>
+        </member>
+        <member name="T:Asp.Versioning.ReportApiVersionsAttribute">
+            <content>
+            Provides the implementation for ASP.NET Web API.
+            </content>
+            <summary>
+            Represents an <see cref="T:System.Web.Http.Filters.ActionFilterAttribute">action filter</see> which reports API version information for
+            an entire service or specific service action.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.ReportApiVersionsAttribute.OnActionExecuted(System.Web.Http.Filters.HttpActionExecutedContext)">
+            <summary>
+            Occurs after the controller action has executed.
+            </summary>
+            <param name="actionExecutedContext">The <see cref="T:System.Web.Http.Filters.HttpActionExecutedContext">HTTP action context</see> that executed.</param>
+            <remarks>This method will write the "api-supported-versions" and "api-deprecated-versions" HTTP headers into the
+            response provided that there is a response and the executed action was not version-neutral.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.ReportApiVersionsAttribute.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.ReportApiVersionsAttribute"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.ReportApiVersionsAttribute.#ctor(Asp.Versioning.IReportApiVersions)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.ReportApiVersionsAttribute"/> class.
+            </summary>
+            <param name="reportApiVersions">The <see cref="T:Asp.Versioning.IReportApiVersions">object</see> used to report API versions.</param>
+        </member>
+        <member name="T:Asp.Versioning.Routing.ApiVersionRouteConstraint">
+            <summary>
+            Represents a route constraint for <see cref="T:Asp.Versioning.ApiVersion">API versions</see>.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Routing.ApiVersionRouteConstraint.Match(System.Net.Http.HttpRequestMessage,System.Web.Http.Routing.IHttpRoute,System.String,System.Collections.Generic.IDictionary{System.String,System.Object},System.Web.Http.Routing.HttpRouteDirection)">
+            <summary>
+            Determines whether the route constraint matches the specified criteria.
+            </summary>
+            <param name="request">The current <see cref="T:System.Net.Http.HttpRequestMessage">HTTP request</see>.</param>
+            <param name="route">The current <see cref="T:System.Web.Http.Routing.IHttpRoute">route</see>.</param>
+            <param name="parameterName">The parameter name to match.</param>
+            <param name="values">The current <see cref="T:System.Collections.Generic.IDictionary`2">collection</see> of route values.</param>
+            <param name="routeDirection">The <see cref="T:System.Web.Http.Routing.HttpRouteDirection">route direction</see> to match.</param>
+            <returns>True if the route constraint is matched; otherwise, false.</returns>
+        </member>
+        <member name="T:Asp.Versioning.Routing.ApiVersionUrlHelper">
+            <summary>
+            Represents an API version aware <see cref="T:System.Web.Http.Routing.UrlHelper">URL helper</see>.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Routing.ApiVersionUrlHelper.#ctor(System.Web.Http.Routing.UrlHelper)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.Routing.ApiVersionUrlHelper"/> class.
+            </summary>
+            <param name="url">The inner <see cref="T:System.Web.Http.Routing.UrlHelper">URL helper</see>.</param>
+        </member>
+        <member name="P:Asp.Versioning.Routing.ApiVersionUrlHelper.Url">
+            <summary>
+            Gets the inner URL helper.
+            </summary>
+            <value>The inner <see cref="T:System.Web.Http.Routing.UrlHelper">URL helper</see>.</value>
+        </member>
+        <member name="M:Asp.Versioning.Routing.ApiVersionUrlHelper.Content(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Routing.ApiVersionUrlHelper.Link(System.String,System.Object)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Routing.ApiVersionUrlHelper.Link(System.String,System.Collections.Generic.IDictionary{System.String,System.Object})">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Routing.ApiVersionUrlHelper.Route(System.String,System.Object)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.Routing.ApiVersionUrlHelper.Route(System.String,System.Collections.Generic.IDictionary{System.String,System.Object})">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.Routing.IBoundRouteTemplate">
+            <summary>
+            Defines the behavior of a bound route template.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.Routing.IBoundRouteTemplate.BoundTemplate">
+            <summary>
+            Gets or sets the build template.
+            </summary>
+            <value>The bound template.</value>
+        </member>
+        <member name="P:Asp.Versioning.Routing.IBoundRouteTemplate.Values">
+            <summary>
+            Gets or sets the template parameter values.
+            </summary>
+            <value>The template <see cref="T:System.Web.Http.Routing.HttpRouteValueDictionary">route value dictionary</see>.</value>
+        </member>
+        <member name="T:Asp.Versioning.Routing.IParsedRoute">
+            <summary>
+            Defines the behavior of a parsed route.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.Routing.IParsedRoute.Bind(System.Collections.Generic.IDictionary{System.String,System.Object},System.Collections.Generic.IDictionary{System.String,System.Object},System.Web.Http.Routing.HttpRouteValueDictionary,System.Web.Http.Routing.HttpRouteValueDictionary)">
+            <summary>
+            Binds the route using the specified values and constraints.
+            </summary>
+            <param name="currentValues">The current <see cref="T:System.Collections.Generic.IDictionary`2">collection</see> of values.</param>
+            <param name="values">The current <see cref="T:System.Collections.Generic.IDictionary`2">collection</see> to bind.</param>
+            <param name="defaultValues">The <see cref="T:System.Web.Http.Routing.HttpRouteValueDictionary">dictionary</see> of default values.</param>
+            <param name="constraints">The <see cref="T:System.Web.Http.Routing.HttpRouteValueDictionary">dictionary</see> of constraints.</param>
+            <returns>A new <see cref="T:Asp.Versioning.Routing.IBoundRouteTemplate">bound route template</see>.</returns>
+        </member>
+        <member name="P:Asp.Versioning.Routing.IParsedRoute.PathSegments">
+            <summary>
+            Gets the path segments associated with the parsed route.
+            </summary>
+            <value>A <see cref="T:System.Collections.Generic.IReadOnlyList`1">read-only list</see> of <see cref="T:Asp.Versioning.Routing.IPathSegment">path segments</see>.</value>
+        </member>
+        <member name="T:Asp.Versioning.Routing.IPathContentSegment">
+            <summary>
+            Defines the behavior of a path content segment.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.Routing.IPathContentSegment.IsCatchAll">
+            <summary>
+            Gets a value indicating whether the segment represents a "catch all".
+            </summary>
+            <value>True if the segment represents a "catch all" (*); otherwise, false.</value>
+        </member>
+        <member name="P:Asp.Versioning.Routing.IPathContentSegment.Subsegments">
+            <summary>
+            Gets a read-only list of subsegments.
+            </summary>
+            <value>A <see cref="T:System.Collections.Generic.IReadOnlyList`1">read-only list</see> of <see cref="T:Asp.Versioning.Routing.IPathSubsegment">subsegments</see>.</value>
+        </member>
+        <member name="T:Asp.Versioning.Routing.IPathLiteralSubsegment">
+            <summary>
+            Defines the behavior of a a literal segment.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.Routing.IPathLiteralSubsegment.Literal">
+            <summary>
+            Gets the literal subsegment value.
+            </summary>
+            <value>The literal subsegment value.</value>
+        </member>
+        <member name="T:Asp.Versioning.Routing.IPathParameterSubsegment">
+            <summary>
+            Defines the behavior of a parameter subsegment.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.Routing.IPathParameterSubsegment.IsCatchAll">
+            <summary>
+            Gets a value indicating whether the segment represents a "catch all".
+            </summary>
+            <value>True if the segment represents a "catch all" (*); otherwise, false.</value>
+        </member>
+        <member name="P:Asp.Versioning.Routing.IPathParameterSubsegment.ParameterName">
+            <summary>
+            Gets the corresponding parameter name.
+            </summary>
+            <value>The corresponding segment parameter name.</value>
+        </member>
+        <member name="T:Asp.Versioning.Routing.IPathSegment">
+            <summary>
+            Defines the behavior of a path segment.
+            </summary>
+        </member>
+        <member name="T:Asp.Versioning.Routing.IPathSeparatorSegment">
+            <summary>
+            Defines the behavior of a path separator.
+            </summary>
+        </member>
+        <member name="T:Asp.Versioning.Routing.IPathSubsegment">
+            <summary>
+            Defines the behavior of a path subsegment.
+            </summary>
+        </member>
+        <member name="T:Asp.Versioning.Routing.RouteParser">
+            <summary>
+            Defines the behavior of a route parser.
+            </summary>
+            <remarks>This class serves as an adapter over the built-in ASP.NET Web API RouteParser class and
+            enables the ability to override the behavior of parsing a route.</remarks>
+        </member>
+        <member name="M:Asp.Versioning.Routing.RouteParser.CreateNew">
+            <summary>
+            Creates a new, parsed route.
+            </summary>
+            <returns>A new, <see cref="T:Asp.Versioning.Routing.IParsedRoute">parsed route</see>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.Routing.RouteParser.Parse(System.String)">
+            <summary>
+            Parses the specified route template.
+            </summary>
+            <param name="routeTemplate">The route template to parse.</param>
+            <returns>A <see cref="T:Asp.Versioning.Routing.IParsedRoute">parsed route</see>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.SR">
+            <summary>
+              A strongly-typed resource class, for looking up localized strings, etc.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ResourceManager">
+            <summary>
+              Returns the cached ResourceManager instance used by this class.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.Culture">
+            <summary>
+              Overrides the current thread's CurrentUICulture property for all
+              resource lookups using this strongly typed resource class.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ActionSelector_AmbiguousMatchType">
+            <summary>
+              Looks up a localized string similar to {0} on type {1}.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ApiControllerActionSelector_ActionNameNotFound">
+            <summary>
+              Looks up a localized string similar to No action was found on the controller &apos;{0}&apos; that matches the name &apos;{1}&apos;..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ApiControllerActionSelector_ActionNotFound">
+            <summary>
+              Looks up a localized string similar to No action was found on the controller &apos;{0}&apos; that matches the request..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ApiControllerActionSelector_AmbiguousMatch">
+            <summary>
+              Looks up a localized string similar to Multiple actions were found that match the request: {0}.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ApiControllerActionSelector_HttpMethodNotSupported">
+            <summary>
+              Looks up a localized string similar to The requested resource does not support HTTP method &apos;{0}&apos;..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ApiVersionUnspecified">
+            <summary>
+              Looks up a localized string similar to An API version is required, but was not specified..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ControllerNameNotFound">
+            <summary>
+              Looks up a localized string similar to No route providing a controller name was found to match request URI &apos;{0}&apos;..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ControllerSelectorMappingCycle">
+            <summary>
+              Looks up a localized string similar to A cycle was detected in a call to IHttpControllerSelector.GetControllerMapping()..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.DefaultControllerFactory_ControllerNameAmbiguous_WithRouteTemplate">
+            <summary>
+              Looks up a localized string similar to Multiple types were found that match the controller named &apos;{0}&apos;. This can happen if the route that services this request (&apos;{1}&apos;) found multiple controllers defined with the same name but differing namespaces, which is not supported.{3}{3}The request for &apos;{0}&apos; has found the following matching controllers:{2}.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.DefaultControllerFactory_ControllerNameNotFound">
+            <summary>
+              Looks up a localized string similar to No type was found that matches the controller named &apos;{0}&apos;..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.DirectRoute_AmbiguousController">
+            <summary>
+              Looks up a localized string similar to Multiple controller types were found that match the URL. This can happen if attribute routes on multiple controllers match the requested URL.{1}{1}The request has found the following matching controller types: {0}.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.InvalidDefaultApiVersion">
+            <summary>
+              Looks up a localized string similar to {0}.{1} is an invalid value for {2}.{3}. Did you mean to apply {4} via attribute or convention instead?.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.NoControllerSelected">
+            <summary>
+              Looks up a localized string similar to A controller was not selected for request URI &apos;{0}&apos; and API version &apos;{1}&apos;..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.NoServiceRegistered">
+            <summary>
+              Looks up a localized string similar to No service for type &apos;{0}&apos; has been registered..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.ResourceNotFound">
+            <summary>
+              Looks up a localized string similar to No HTTP resource was found that matches the request URI &apos;{0}&apos;..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.VersionedActionNameNotFound">
+            <summary>
+              Looks up a localized string similar to No route providing a controller name with API version &apos;{1}&apos; was found to match HTTP method &apos;{2}&apos; and request URI &apos;{0}&apos;..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.VersionedControllerNameNotFound">
+            <summary>
+              Looks up a localized string similar to No route providing a controller name with API version &apos;{1}&apos; was found to match request URI &apos;{0}&apos;..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.VersionedMediaTypeNotSupported">
+            <summary>
+              Looks up a localized string similar to The requested resource with API version &apos;{0}&apos; does not support the requested media type..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.VersionedMethodNotSupported">
+            <summary>
+              Looks up a localized string similar to The requested resource with API version &apos;{0}&apos; does not support HTTP method &apos;{1}&apos;..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.SR.VersionedResourceNotSupported">
+            <summary>
+              Looks up a localized string similar to The HTTP resource that matches the request URI &apos;{0}&apos; does not support the API version &apos;{1}&apos;..
+            </summary>
+        </member>
+        <member name="T:Asp.Versioning.SunsetPolicyManager">
+            <content>
+            Provides additional content specific to ASP.NET Web API.
+            </content>
+            <summary>
+            Represents the default API version sunset policy manager.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.SunsetPolicyManager.#ctor(Asp.Versioning.ApiVersioningOptions)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.SunsetPolicyManager"/> class.
+            </summary>
+            <param name="options">The associated <see cref="T:Asp.Versioning.ApiVersioningOptions">API versioning options</see>.</param>
+        </member>
+        <member name="M:Asp.Versioning.SunsetPolicyManager.TryGetPolicy(System.String,Asp.Versioning.ApiVersion,Asp.Versioning.SunsetPolicy@)">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.UrlSegmentApiVersionReader">
+            <content>
+            Provides the implementation for ASP.NET Web API.
+            </content>
+            <summary>
+            Represents an API version reader that reads the value from a path segment in the request URL.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.UrlSegmentApiVersionReader.Read(System.Net.Http.HttpRequestMessage)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.UrlSegmentApiVersionReader.#ctor">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.UrlSegmentApiVersionReader"/> class.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.UrlSegmentApiVersionReader.AddParameters(Asp.Versioning.IApiVersionParameterDescriptionContext)">
+            <summary>
+            Provides API version parameter descriptions supported by the current reader using the supplied provider.
+            </summary>
+            <param name="context">The <see cref="T:Asp.Versioning.IApiVersionParameterDescriptionContext">context</see> used to add API version parameter descriptions.</param>
+        </member>
+        <member name="T:Asp.Versioning.ApiVersioningPolicyBuilder">
+            <summary>
+            Represents the default API versioning policy builder.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.ApiVersioningPolicyBuilder.OfType``1">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.ApiVersioningPolicyBuilder.Sunset(System.String,Asp.Versioning.ApiVersion)">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.ApiVersionReader">
+            <summary>
+            Provides utility functions for API version readers.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ApiVersionReader.Default">
+            <summary>
+            Gets the default API version reader.
+            </summary>
+            <value>The default <see cref="T:Asp.Versioning.IApiVersionReader"/>.</value>
+        </member>
+        <member name="M:Asp.Versioning.ApiVersionReader.Combine(Asp.Versioning.IApiVersionReader,Asp.Versioning.IApiVersionReader[])">
+            <summary>
+            Returns a new API version reader that is a combination of the specified set.
+            </summary>
+            <param name="apiVersionReader">The primary <see cref="T:Asp.Versioning.IApiVersionReader">API version reader</see>.</param>
+            <param name="otherApiVersionReaders">An array of the other
+            <see cref="T:Asp.Versioning.IApiVersionReader">API version readers</see> to combine.</param>
+            <returns>A new, combined <see cref="T:Asp.Versioning.IApiVersionReader">API version reader</see>.</returns>
+        </member>
+        <member name="M:Asp.Versioning.ApiVersionReader.Combine(System.Collections.Generic.IEnumerable{Asp.Versioning.IApiVersionReader})">
+            <summary>
+            Returns a new API version reader that is a combination of the specified set.
+            </summary>
+            <param name="apiVersionReaders">The <see cref="T:System.Collections.Generic.IEnumerable`1">sequence</see> of
+            <see cref="T:Asp.Versioning.IApiVersionReader">API version readers</see> to combine.</param>
+            <returns>A new, combined <see cref="T:Asp.Versioning.IApiVersionReader">API version reader</see>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.CommonSR">
+            <summary>
+              A strongly-typed resource class, for looking up localized strings, etc.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.CommonSR.ResourceManager">
+            <summary>
+              Returns the cached ResourceManager instance used by this class.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.CommonSR.Culture">
+            <summary>
+              Overrides the current thread's CurrentUICulture property for all
+              resource lookups using this strongly typed resource class.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.CommonSR.InvalidPolicyKey">
+            <summary>
+              Looks up a localized string similar to &apos;{0}&apos; and &apos;{1}&apos; cannot both be null..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.CommonSR.MultipleDifferentApiVersionsRequested">
+            <summary>
+              Looks up a localized string similar to The following API versions were requested: {0}. At most, only a single API version may be specified. Please update the intended API version and retry the request..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.CommonSR.ZeroApiVersionReaders">
+            <summary>
+              Looks up a localized string similar to At least one IApiVersionReader must be specified..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.CommonSR.InvalidMediaTypeTemplate">
+            <summary>
+              Looks up a localized string similar to The template '{0}' has more than one parameter and no parameter name was specified..
+            </summary>
+        </member>
+        <member name="T:Asp.Versioning.ConstantApiVersionSelector">
+            <summary>
+            Represents a <see cref="T:Asp.Versioning.IApiVersionSelector">API version selector</see> that selects a constant value.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.ConstantApiVersionSelector.#ctor(Asp.Versioning.ApiVersion)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.ConstantApiVersionSelector"/> class.
+            </summary>
+            <param name="version">The constant <see cref="T:Asp.Versioning.ApiVersion">API version</see> the selector returns.</param>
+        </member>
+        <member name="M:Asp.Versioning.ConstantApiVersionSelector.SelectVersion(System.Net.Http.HttpRequestMessage,Asp.Versioning.ApiVersionModel)">
+            <summary>
+            Selects an API version given the specified HTTP request and API version information.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">HTTP request</see> to select the version for.</param>
+            <param name="model">The <see cref="T:Asp.Versioning.ApiVersionModel">model</see> to select the version from.</param>
+            <returns>The selected <see cref="T:Asp.Versioning.ApiVersion">API version</see>.</returns>
+            <remarks>This method always returns the constant <see cref="T:Asp.Versioning.ApiVersion">API version</see> the selector was initialized with.</remarks>
+        </member>
+        <member name="T:Asp.Versioning.CurrentImplementationApiVersionSelector">
+            <summary>
+            Represents an <see cref="T:Asp.Versioning.IApiVersionSelector">API version selector</see> which selects the API version of the
+            most current implementation of the requested service.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.CurrentImplementationApiVersionSelector.#ctor(Asp.Versioning.ApiVersioningOptions)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.CurrentImplementationApiVersionSelector"/> class.
+            </summary>
+            <param name="options">The <see cref="T:Asp.Versioning.ApiVersioningOptions">API versioning options</see> associated with the selector.</param>
+        </member>
+        <member name="M:Asp.Versioning.CurrentImplementationApiVersionSelector.SelectVersion(System.Net.Http.HttpRequestMessage,Asp.Versioning.ApiVersionModel)">
+            <summary>
+            Selects an API version given the specified HTTP request and API version information.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">HTTP request</see> to select the version for.</param>
+            <param name="model">The <see cref="T:Asp.Versioning.ApiVersionModel">model</see> to select the version from.</param>
+            <returns>The selected <see cref="T:Asp.Versioning.ApiVersion">API version</see>.</returns>
+            <remarks>This method always returns the default <see cref="P:Asp.Versioning.ApiVersion.Default">API version</see>.</remarks>
+        </member>
+        <member name="T:Asp.Versioning.DefaultApiVersionSelector">
+            <summary>
+            Represents the default <see cref="T:Asp.Versioning.IApiVersionSelector">API version selector</see>.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.DefaultApiVersionSelector.#ctor(Asp.Versioning.ApiVersioningOptions)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.DefaultApiVersionSelector"/> class.
+            </summary>
+            <param name="options">The <see cref="T:Asp.Versioning.ApiVersioningOptions">API versioning options</see> associated with the selector.</param>
+        </member>
+        <member name="M:Asp.Versioning.DefaultApiVersionSelector.SelectVersion(System.Net.Http.HttpRequestMessage,Asp.Versioning.ApiVersionModel)">
+            <summary>
+            Selects an API version given the specified HTTP request and API version information.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">HTTP request</see> to select the version for.</param>
+            <param name="model">The <see cref="T:Asp.Versioning.ApiVersionModel">model</see> to select the version from.</param>
+            <returns>The selected <see cref="T:Asp.Versioning.ApiVersion">API version</see>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.IApiVersionReader">
+            <summary>
+            Defines the behavior of an API version reader.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.IApiVersionReader.Read(System.Net.Http.HttpRequestMessage)">
+            <summary>
+            Reads the API version value from a request.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">HTTP request</see> to read the API version from.</param>
+            <returns>The raw, unparsed API version values read from the request.</returns>
+        </member>
+        <member name="T:Asp.Versioning.IApiVersionSelector">
+            <summary>
+            Defines the behavior of an API version selector.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.IApiVersionSelector.SelectVersion(System.Net.Http.HttpRequestMessage,Asp.Versioning.ApiVersionModel)">
+            <summary>
+            Selects an API version given the specified HTTP request and API version information.
+            </summary>
+            <param name="request">The current <see cref="T:System.Net.Http.HttpRequestMessage">HTTP request</see> to select the version for.</param>
+            <param name="model">The <see cref="T:Asp.Versioning.ApiVersionModel">model</see> to select the version from.</param>
+            <returns>The selected <see cref="T:Asp.Versioning.ApiVersion">API version</see>.</returns>
+        </member>
+        <member name="T:Asp.Versioning.IReportApiVersions">
+            <summary>
+            Defines the behavior of an object that reports API versions as HTTP headers.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.IReportApiVersions.Mapping">
+            <summary>
+            Gets reported API version mapping.
+            </summary>
+            <value>One or more of the <see cref="T:Asp.Versioning.ApiVersionMapping"/> values.</value>
+        </member>
+        <member name="M:Asp.Versioning.IReportApiVersions.Report(System.Net.Http.HttpResponseMessage,Asp.Versioning.ApiVersionModel)">
+            <summary>
+            Reports the API versions defined in the specified models using the provided collection of HTTP headers.
+            </summary>
+            <param name="response">The current <see cref="T:System.Net.Http.HttpResponseMessage">HTTP response</see>.</param>
+            <param name="apiVersionModel">The <see cref="T:Asp.Versioning.ApiVersionModel">model</see> containing the API versions to report.</param>
+        </member>
+        <member name="T:Asp.Versioning.LowestImplementedApiVersionSelector">
+            <summary>
+            Represents an <see cref="T:Asp.Versioning.IApiVersionSelector">API version selector</see> which selects the lowest
+            API version implemented by the requested service.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.LowestImplementedApiVersionSelector.#ctor(Asp.Versioning.ApiVersioningOptions)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.LowestImplementedApiVersionSelector"/> class.
+            </summary>
+            <param name="options">The <see cref="T:Asp.Versioning.ApiVersioningOptions">API versioning options</see> associated with the selector.</param>
+        </member>
+        <member name="M:Asp.Versioning.LowestImplementedApiVersionSelector.SelectVersion(System.Net.Http.HttpRequestMessage,Asp.Versioning.ApiVersionModel)">
+            <summary>
+            Selects an API version given the specified HTTP request and API version information.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">HTTP request</see> to select the version for.</param>
+            <param name="model">The <see cref="T:Asp.Versioning.ApiVersionModel">model</see> to select the version from.</param>
+            <returns>The selected <see cref="T:Asp.Versioning.ApiVersion">API version</see>.</returns>
+            <remarks>This method always returns the default <see cref="P:Asp.Versioning.ApiVersion.Default">API version</see>.</remarks>
+        </member>
+        <member name="T:Asp.Versioning.MediaTypeApiVersionReaderBuilderExtensions">
+            <summary>
+            Provides extension methods for <see cref="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder"/>.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilderExtensions.SelectFirstOrDefault``1(``0)">
+            <summary>
+            Selects the first available API version, if there is one.
+            </summary>
+            <typeparam name="T">The type of builder.</typeparam>
+            <param name="builder">The extended <see cref="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder">builder</see>.</param>
+            <returns>The current <typeparamref name="T">builder</typeparamref>.</returns>
+            <remarks>This will likely select the lowest API version.</remarks>
+            <exception cref="T:System.ArgumentNullException"><paramref name="builder"/> is <c>null</c>.</exception>
+        </member>
+        <member name="M:Asp.Versioning.MediaTypeApiVersionReaderBuilderExtensions.SelectLastOrDefault``1(``0)">
+            <summary>
+            Selects the last available API version, if there is one.
+            </summary>
+            <typeparam name="T">The type of builder.</typeparam>
+            <param name="builder">The extended <see cref="T:Asp.Versioning.MediaTypeApiVersionReaderBuilder">builder</see>.</param>
+            <returns>The current <typeparamref name="T">builder</typeparamref>.</returns>
+            <remarks>This will likely select the highest API version.</remarks>
+            <exception cref="T:System.ArgumentNullException"><paramref name="builder"/> is <c>null</c>.</exception>
+        </member>
+        <member name="T:Asp.Versioning.SunsetPolicyBuilder">
+            <summary>
+            Represents the default sunset policy builder.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.SunsetPolicyBuilder.#ctor(System.String,Asp.Versioning.ApiVersion)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.SunsetPolicyBuilder"/> class.
+            </summary>
+            <param name="name">The name of the API the policy is for.</param>
+            <param name="apiVersion">The <see cref="P:Asp.Versioning.SunsetPolicyBuilder.ApiVersion">API version</see> the policy is for.</param>
+        </member>
+        <member name="P:Asp.Versioning.SunsetPolicyBuilder.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Asp.Versioning.SunsetPolicyBuilder.ApiVersion">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.SunsetPolicyBuilder.Per(Asp.Versioning.SunsetPolicy)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.SunsetPolicyBuilder.Effective(System.DateTimeOffset)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.SunsetPolicyBuilder.Link(System.Uri)">
+            <inheritdoc />
+        </member>
+        <member name="M:Asp.Versioning.SunsetPolicyBuilder.Build">
+            <inheritdoc />
+        </member>
+        <member name="T:Asp.Versioning.ProblemDetailsDefaults">
+            <summary>
+            Provides the problem details default related to API versioning.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetailsDefaults.Unsupported">
+            <summary>
+            Gets the problem details for an unsupported API version.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetailsDefaults.Unspecified">
+            <summary>
+            Gets the problem details for an unspecified API version.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetailsDefaults.Invalid">
+            <summary>
+            Gets the problem details for an invalid API version.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetailsDefaults.Ambiguous">
+            <summary>
+            Gets the problem details for an ambiguous API version.
+            </summary>
+        </member>
+        <member name="T:Asp.Versioning.ProblemDetailsDefaults.MediaType">
+            <summary>
+            Represents the default problem details media type.
+            </summary>
+        </member>
+        <member name="F:Asp.Versioning.ProblemDetailsDefaults.MediaType.Json">
+            <summary>
+            Gets the problem details media type for the JSON format.
+            </summary>
+        </member>
+        <member name="F:Asp.Versioning.ProblemDetailsDefaults.MediaType.Xml">
+            <summary>
+            Gets the problem details media type for the XML format.
+            </summary>
+        </member>
+        <member name="T:Asp.Versioning.ProblemDetailsInfo">
+            <summary>
+            Represents problem details information.
+            </summary>
+        </member>
+        <member name="M:Asp.Versioning.ProblemDetailsInfo.#ctor(System.String,System.String,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:Asp.Versioning.ProblemDetailsInfo"/> class.
+            </summary>
+            <param name="type">The problem details type.</param>
+            <param name="title">The problem details title.</param>
+            <param name="code">The optional problem details error code.</param>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetailsInfo.Type">
+            <summary>
+            Gets the problem details type.
+            </summary>
+            <value>The problem details type.</value>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetailsInfo.Title">
+            <summary>
+            Gets the problem details title.
+            </summary>
+            <value>The problem details title.</value>
+        </member>
+        <member name="P:Asp.Versioning.ProblemDetailsInfo.Code">
+            <summary>
+            Gets the problem details error code.
+            </summary>
+            <value>The problem details error code.</value>
+        </member>
+        <member name="M:Asp.Versioning.ProblemDetailsInfo.Deconstruct(System.String@,System.String@)">
+            <summary>
+            Deconstructs the information into its constituent parts.
+            </summary>
+            <param name="type">The problem details type.</param>
+            <param name="title">The problem details title.</param>
+        </member>
+        <member name="M:Asp.Versioning.ProblemDetailsInfo.Deconstruct(System.String@,System.String@,System.String@)">
+            <summary>
+            Deconstructs the information into its constituent parts.
+            </summary>
+            <param name="type">The problem details type.</param>
+            <param name="title">The problem details title.</param>
+            <param name="code">The problem details error code.</param>
+        </member>
+        <member name="T:Asp.Versioning.MvcSR">
+            <summary>
+              A strongly-typed resource class, for looking up localized strings, etc.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.MvcSR.ResourceManager">
+            <summary>
+              Returns the cached ResourceManager instance used by this class.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.MvcSR.Culture">
+            <summary>
+              Overrides the current thread's CurrentUICulture property for all
+              resource lookups using this strongly typed resource class.
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.MvcSR.ActionMethodNotFound">
+            <summary>
+              Looks up a localized string similar to An action method with the name &apos;{0}&apos; could not be found. The method must be public, non-static, and not have the NonActionAttribute applied..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.MvcSR.AmbiguousActionMethod">
+            <summary>
+              Looks up a localized string similar to Multiple action methods with the name &apos;{0}&apos; were found, but could not be resolved using the provided arguments..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.MvcSR.ConventionStyleMismatch">
+            <summary>
+              Looks up a localized string similar to API version conventions cannot be applied to the controller type {0} using both typed and untyped convention builders..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.MvcSR.InvalidActionMethodExpression">
+            <summary>
+              Looks up a localized string similar to The expression &apos;{0}&apos; must refer to a controller action method..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.MvcSR.RequiredInterfaceNotImplemented">
+            <summary>
+              Looks up a localized string similar to The type {0} does not implement the {1} interface..
+            </summary>
+        </member>
+        <member name="P:Asp.Versioning.MvcSR.MultipleApiVersionsInferredFromNamespaces">
+            <summary>
+              Looks up a localized string similar to Multiple API versions were inferred from the namespace '{0}'. The convention must match exactly zero or one API versions..
+            </summary>
+        </member>
+        <member name="T:System.Web.Http.Routing.UrlHelperExtensions">
+            <summary>
+            Provides extension methods for <see cref="T:System.Web.Http.Routing.UrlHelper"/>.
+            </summary>
+        </member>
+        <member name="M:System.Web.Http.Routing.UrlHelperExtensions.WithoutApiVersion(System.Web.Http.Routing.UrlHelper)">
+            <summary>
+            Returns a new URL helper that includes the requested API version.
+            </summary>
+            <param name="urlHelper">The extended <see cref="T:System.Web.Http.Routing.UrlHelper">URL helper</see>.</param>
+            <returns>A new <see cref="T:System.Web.Http.Routing.UrlHelper">URL helper</see> that excludes the requested
+            API version or the original <paramref name="urlHelper">URL helper</paramref> if
+            unnecessary.</returns>
+            <remarks>Excluding the requested API version is useful in a limited set of scenarios
+            such as building a URL from an API that versions by URL segment to an API that is
+            version-neutral. A version-neutral API would not use the specified route value and
+            it would be erroneously added as a query string parameter.</remarks>
+        </member>
+        <member name="T:System.Web.Http.HttpActionDescriptorExtensions">
+            <summary>
+            Provides extension methods for the <see cref="T:System.Web.Http.Controllers.HttpActionDescriptor"/> class.
+            </summary>
+        </member>
+        <member name="M:System.Web.Http.HttpActionDescriptorExtensions.GetApiVersionMetadata(System.Web.Http.Controllers.HttpActionDescriptor)">
+            <summary>
+            Gets the API version information associated with an action.
+            </summary>
+            <param name="action">The <see cref="T:System.Web.Http.Controllers.HttpActionDescriptor">action</see> to evaluate.</param>
+            <returns>The <see cref="T:Asp.Versioning.ApiVersionMetadata">API version information</see> for the action.</returns>
+        </member>
+        <member name="M:System.Web.Http.HttpActionDescriptorExtensions.SetApiVersionMetadata(System.Web.Http.Controllers.HttpActionDescriptor,Asp.Versioning.ApiVersionMetadata)">
+            <summary>
+            Sets the API version information associated with an action.
+            </summary>
+            <param name="action">The <see cref="T:System.Web.Http.Controllers.HttpActionDescriptor">action</see> to evaluate.</param>'
+            <param name="value">The <see cref="T:Asp.Versioning.ApiVersionMetadata">API version information</see> for the action.</param>
+            <remarks>This API is meant for infrastructure and should not be used by application code.</remarks>
+        </member>
+        <member name="T:System.Web.Http.HttpConfigurationExtensions">
+            <summary>
+            Provides extension methods for the <see cref="T:System.Web.Http.HttpConfiguration"/> class.
+            </summary>
+        </member>
+        <member name="M:System.Web.Http.HttpConfigurationExtensions.GetApiVersioningOptions(System.Web.Http.HttpConfiguration)">
+            <summary>
+            Gets the current API versioning options.
+            </summary>
+            <param name="configuration">The current <see cref="T:System.Web.Http.HttpConfiguration">configuration</see>.</param>
+            <returns>The current <see cref="T:Asp.Versioning.ApiVersioningOptions">API versioning options</see>.</returns>
+        </member>
+        <member name="M:System.Web.Http.HttpConfigurationExtensions.ConvertProblemDetailsToErrorObject(System.Web.Http.HttpConfiguration)">
+            <summary>
+            Converts problem details into error objects.
+            </summary>
+            <param name="configuration">The current <see cref="T:System.Web.Http.HttpConfiguration">configuration</see>.</param>
+            <remarks>This enables backward compatibility by converting <see cref="T:Asp.Versioning.ProblemDetails"/> into Error Objects that
+            conform to the <a ref="https://github.com/microsoft/api-guidelines/blob/vNext/Guidelines.md#7102-error-condition-responses">Error Responses</a>
+            in the Microsoft REST API Guidelines and
+            <a ref="https://docs.oasis-open.org/odata/odata-json-format/v4.01/odata-json-format-v4.01.html#_Toc38457793">OData Error Responses</a>.</remarks>
+        </member>
+        <member name="M:System.Web.Http.HttpConfigurationExtensions.AddApiVersioning(System.Web.Http.HttpConfiguration)">
+            <summary>
+            Adds service API versioning to the specified services collection.
+            </summary>
+            <param name="configuration">The <see cref="T:System.Web.Http.HttpConfiguration">configuration</see> that will use service versioning.</param>
+        </member>
+        <member name="M:System.Web.Http.HttpConfigurationExtensions.AddApiVersioning(System.Web.Http.HttpConfiguration,System.Action{Asp.Versioning.ApiVersioningOptions})">
+            <summary>
+            Adds service API versioning to the specified services collection.
+            </summary>
+            <param name="configuration">The <see cref="T:System.Web.Http.HttpConfiguration">configuration</see> that will use service versioning.</param>
+            <param name="setupAction">An <see cref="T:System.Action`1">action</see> used to configure the provided options.</param>
+        </member>
+        <member name="T:System.Web.Http.HttpControllerDescriptorExtensions">
+            <summary>
+            Provides extension methods for the <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor"/> class.
+            </summary>
+        </member>
+        <member name="M:System.Web.Http.HttpControllerDescriptorExtensions.GetApiVersionModel(System.Web.Http.Controllers.HttpControllerDescriptor)">
+            <summary>
+            Gets the API version information associated with a controller.
+            </summary>
+            <param name="controllerDescriptor">The <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller</see> to evaluate.</param>
+            <returns>The <see cref="T:Asp.Versioning.ApiVersionModel">API version information</see> for the controller.</returns>
+            <remarks>
+            <para>
+            A controller only contains implicitly declared API versions relative to an action. Most scenarios
+            should use <see cref="M:System.Web.Http.HttpActionDescriptorExtensions.GetApiVersionMetadata(System.Web.Http.Controllers.HttpActionDescriptor)"/> instead. Components
+            such as the <see cref="T:System.Web.Http.Description.IApiExplorer"/> may need to know API versions declared by an action's defining controller.
+            </para>
+            <para>
+            This API is meant for infrastructure and should not be used by application code.
+            </para>
+            </remarks>
+        </member>
+        <member name="M:System.Web.Http.HttpControllerDescriptorExtensions.SetApiVersionModel(System.Web.Http.Controllers.HttpControllerDescriptor,Asp.Versioning.ApiVersionModel)">
+            <summary>
+            Sets the API version information associated with a controller.
+            </summary>
+            <param name="controllerDescriptor">The <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller</see> to evaluate.</param>
+            <param name="value">The <see cref="T:Asp.Versioning.ApiVersionModel">API version information</see> for the controller.</param>
+            <remarks>This API is meant for infrastructure and should not be used by application code.</remarks>
+        </member>
+        <member name="M:System.Web.Http.HttpControllerDescriptorExtensions.AsEnumerable(System.Web.Http.Controllers.HttpControllerDescriptor)">
+            <summary>
+            Enumerates a controller descriptor as a sequence of descriptors.
+            </summary>
+            <param name="controllerDescriptor">The <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptor</see> to enumerate.</param>
+            <returns>A <see cref="T:System.Collections.Generic.IEnumerable`1">sequence</see> of <see cref="T:System.Web.Http.Controllers.HttpControllerDescriptor">controller descriptors</see>.</returns>
+            <remarks>This method will flatten a sequence of composite descriptors such as <see cref="T:Asp.Versioning.Controllers.HttpControllerDescriptorGroup"/>.
+            If the <paramref name="controllerDescriptor">controller descriptor</paramref> is not a composite, it yields itself.</remarks>
+        </member>
+        <member name="T:System.Web.Http.HttpRouteCollectionExtensions">
+            <summary>
+            Provides extension methods for the <see cref="T:System.Web.Http.HttpRouteCollection"/>.
+            </summary>
+        </member>
+        <member name="M:System.Web.Http.HttpRouteCollectionExtensions.ToDictionary(System.Web.Http.HttpRouteCollection)">
+            <summary>
+            Returns the route collection as a read-only dictionary mapping configured names to routes.
+            </summary>
+            <param name="routes">The <see cref="T:System.Web.Http.HttpRouteCollection">route collection</see> to convert.</param>
+            <returns>A new <see cref="T:System.Collections.Generic.IReadOnlyDictionary`2">read-only dictionary</see> of
+            <see cref="T:System.Web.Http.Routing.IHttpRoute">routes</see> mapped to their name.</returns>
+        </member>
+        <member name="T:System.Net.Http.HttpRequestMessageExtensions">
+            <summary>
+            Provides extension methods for the <see cref="T:System.Net.Http.HttpRequestMessage"/> class.
+            </summary>
+        </member>
+        <member name="M:System.Net.Http.HttpRequestMessageExtensions.GetApiVersioningOptions(System.Net.Http.HttpRequestMessage)">
+            <summary>
+            Gets the current API versioning options.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">request</see> to get the API versioning options for.</param>
+            <returns>The current <see cref="T:Asp.Versioning.ApiVersioningOptions">API versioning options</see>.</returns>
+        </member>
+        <member name="M:System.Net.Http.HttpRequestMessageExtensions.ApiVersionProperties(System.Net.Http.HttpRequestMessage)">
+            <summary>
+            Gets the current API versioning request properties.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">request</see> to get the API versioning properties for.</param>
+            <returns>The current <see cref="T:Asp.Versioning.ApiVersionRequestProperties">API versioning properties</see>.</returns>
+        </member>
+        <member name="M:System.Net.Http.HttpRequestMessageExtensions.GetRequestedApiVersion(System.Net.Http.HttpRequestMessage)">
+            <summary>
+            Gets the current service API version requested.
+            </summary>
+            <param name="request">The <see cref="T:System.Net.Http.HttpRequestMessage">request</see> to get the API version for.</param>
+            <returns>The requested <see cref="T:Asp.Versioning.ApiVersion">API version</see>.</returns>
+            <remarks>This method will return <c>null</c> no service API version was requested or the requested
+            service API version is in an invalid format.</remarks>
+            <exception cref="T:Asp.Versioning.AmbiguousApiVersionException">Multiple, different API versions were requested.</exception>
+        </member>
+        <member name="T:System.Net.Http.HttpResponseMessageExtensions">
+            <summary>
+            Provides extension methods for <see cref="T:System.Net.Http.HttpResponseMessage"/>.
+            </summary>
+        </member>
+        <member name="M:System.Net.Http.HttpResponseMessageExtensions.WriteSunsetPolicy(System.Net.Http.HttpResponseMessage,Asp.Versioning.SunsetPolicy)">
+            <summary>
+            Writes the sunset policy to the specified HTTP response.
+            </summary>
+            <param name="response">The <see cref="T:System.Net.Http.HttpResponseMessage">HTTP response</see> to write to.</param>
+            <param name="sunsetPolicy">The <see cref="T:Asp.Versioning.SunsetPolicy">sunset policy</see> to write.</param>
+        </member>
+        <member name="M:System.Numerics.BitOperations.RotateLeft(System.UInt32,System.Int32)">
+            <summary>
+            Rotates the specified value left by the specified number of bits.
+            Similar in behavior to the x86 instruction ROL.
+            </summary>
+            <param name="value">The value to rotate.</param>
+            <param name="offset">The number of bits to rotate by.
+            Any value outside the range [0..31] is treated as congruent mod 32.</param>
+            <returns>The rotated value.</returns>
+        </member>
+    </members>
+</doc>

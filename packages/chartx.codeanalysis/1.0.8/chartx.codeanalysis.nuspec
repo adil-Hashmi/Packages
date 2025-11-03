@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2011/08/nuspec.xsd">
+  <metadata>
+    <id>ChartX.CodeAnalysis</id>
+    <version>1.0.8</version>
+    <authors>Greenlight Ventures</authors>
+    <developmentDependency>true</developmentDependency>
+    <description>ChartX Code Analysis Rules and Diagnostics</description>
+    <releaseNotes>Initial release with AuthorizeRoles usage validation for MVC and WebAPI controllers.</releaseNotes>
+    <copyright>Copyright ? 2025 Greenlight Ventures</copyright>
+    <tags>ChartX, analyzers, roslyn, authorization, code-analysis</tags>
+    <repository type="git" url="https://connectx.visualstudio.com/CX/_git/ChartX" commit="7c9b3d828cee29a35e622b3bfd6252340749e1ae" />
+  </metadata>
+</package>

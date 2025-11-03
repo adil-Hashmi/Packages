@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
+    <metadata>
+        <id>jQuery.Layout</id>
+        <version>1.30.79</version>
+        <title>jQuery Layout</title>
+        <authors>Kevin Dalman</authors>
+        <owners>CaffeinatedCoder</owners>
+        <licenseUrl>http://opensource.org/licenses/mit-license.php</licenseUrl>
+        <projectUrl>http://layout.jquery-dev.net/index.cfm</projectUrl>
+        <requireLicenseAcceptance>false</requireLicenseAcceptance>
+        <description>This plug-in was inspired by the extJS border-layout, and recreates that functionality as a jQuery plug-in. The UI Layout plug-in can create any UI look you want - from simple headers or sidebars, to a complex application with toolbars, menus, help-panels, status bars, sub-forms, etc.</description>
+        <summary>UI Layout – The Ultimate Page Layout Manager</summary>
+        <language>en-US</language>
+        <tags>jQuery page layout</tags>
+        <dependencies>
+            <dependency id="jQuery.UI.Combined" version="1.8.9" />
+        </dependencies>
+    </metadata>
+</package>

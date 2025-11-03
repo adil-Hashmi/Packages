@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>fullcalendar</id>
+    <version>3.9.0</version>
+    <title>FullCalendar</title>
+    <authors>Adam Shaw</authors>
+    <owners>Adam Shaw</owners>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <licenseUrl>https://github.com/fullcalendar/fullcalendar/blob/master/LICENSE.txt</licenseUrl>
+    <projectUrl>https://github.com/fullcalendar/fullcalendar</projectUrl>
+    <description>A full-sized drag &amp; drop event calendar (jQuery plugin).</description>
+    <summary></summary>
+    <copyright>FullCalendar LLC</copyright>
+    <dependencies>
+      <dependency id="jQuery" version="2.0.0" />
+      <dependency id="Moment.js" version="2.9.0" />
+    </dependencies>
+  </metadata>
+</package>
